@@ -1,0 +1,1838 @@
+˘˘˘<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일본어 단어 학습 시스템 (분할 학습)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+            background-color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            color: #1e293b;
+        }
+        .hidden-view {
+            display: none !important;
+        }
+        .card-container {
+            background-color: #ffffff;
+            max-width: 640px;
+            width: 100%;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            padding: 36px 40px;
+            position: relative;
+        }
+        /* 우측 상단 학생 정보 */
+        .top-badge {
+            text-align: right;
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+        /* 타이틀 */
+        .main-title {
+            font-size: 28px;
+            font-weight: 800;
+            text-align: center;
+            color: #2e2382;
+            margin-bottom: 10px;
+        }
+        .sub-title {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 28px;
+        }
+        /* 폼 스타일 */
+        .form-wrapper {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        .form-control {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 15px;
+            color: #1e293b;
+            background-color: #ffffff;
+            outline: none;
+        }
+        .form-control:focus {
+            border-color: #4338ca;
+            box-shadow: 0 0 0 2px rgba(67, 56, 202, 0.15);
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        /* 버튼 스타일 */
+        .btn-primary {
+            width: 100%;
+            background-color: #4338ca;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .btn-primary:hover {
+            background-color: #3730a3;
+        }
+        .btn-pill-indigo {
+            background-color: #4338ca;
+            color: #ffffff;
+            border: none;
+            border-radius: 9999px;
+            padding: 14px 32px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-pill-indigo:hover {
+            background-color: #3730a3;
+        }
+        .btn-pill-green {
+            background-color: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 9999px;
+            padding: 13px 40px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-pill-green:hover {
+            background-color: #15803d;
+        }
+        /* 닫기 버튼 */
+        .btn-close {
+            position: absolute;
+            top: 28px;
+            left: 32px;
+            background: none;
+            border: none;
+            color: #f43f5e;
+            font-size: 26px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1;
+        }
+        /* 스크롤 영역 */
+        .scroll-box {
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        /* 섹션 카드 */
+        .section-card {
+            width: 100%;
+            text-align: left;
+            padding: 16px 18px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            cursor: pointer;
+            display: block;
+            transition: all 0.15s;
+        }
+        .section-card:hover {
+            background-color: #eef2ff;
+            border-color: #4338ca;
+        }
+        .section-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #2e2382;
+        }
+        .section-desc {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        /* 단어 학습 리스트 */
+        .study-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .study-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #2e2382;
+        }
+        .link-back {
+            background: none;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+        }
+        .link-back:hover {
+            color: #1e293b;
+        }
+        .word-list-frame {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 18px;
+        }
+        .word-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 16px;
+            margin-bottom: 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #ffffff;
+        }
+        .word-row:last-child {
+            margin-bottom: 0;
+        }
+        .word-row:hover {
+            background-color: #eef2ff;
+        }
+        .word-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .btn-sound {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 50%;
+        }
+        .btn-sound:hover {
+            background-color: #e2e8f0;
+        }
+        .test-banner {
+            background-color: #eef2ff;
+            border-radius: 12px;
+            padding: 22px;
+            text-align: center;
+        }
+        .test-banner p {
+            font-size: 12px;
+            font-weight: 700;
+            color: #2e2382;
+            margin-bottom: 12px;
+        }
+        /* 테스트 및 카운트다운 */
+        .test-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .timer-text {
+            font-size: 14px;
+            font-weight: 800;
+            color: #e11d48;
+        }
+        .progress-text {
+            font-size: 13px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+        .countdown-box {
+            padding: 70px 0;
+            text-align: center;
+        }
+        .countdown-num {
+            font-size: 64px;
+            font-weight: 800;
+            color: #2563eb;
+        }
+        .quiz-word-box {
+            text-align: center;
+            padding: 40px 0;
+        }
+        .quiz-word {
+            font-size: 48px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .quiz-inputs {
+            max-width: 420px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        /* 결과 화면 */
+        .result-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 28px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .result-box p {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .result-score {
+            color: #4338ca;
+        }
+        .result-date {
+            font-size: 12px !important;
+            font-weight: 400 !important;
+            color: #64748b;
+            margin-top: 12px;
+            margin-bottom: 0 !important;
+        }
+        .wrong-item {
+            padding: 8px 12px;
+            background-color: #fff1f2;
+            border: 1px solid #fecdd3;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        
+        <!-- 우측 상단 학생 정보 -->
+        <div id="top-student-badge" class="top-badge hidden-view">
+            <span id="badge-text"></span>
+        </div>
+
+        <!-- 1. 학생 정보 입력 화면 -->
+        <div id="view-login">
+            <h1 class="main-title">학생 정보 입력</h1>
+            <p class="sub-title">학습할 단어 묶음을 선택하려면, 모든 정보를 입력해주세요.</p>
+
+            <div class="form-wrapper">
+                <div class="form-group">
+                    <label class="form-label">이름</label>
+                    <input type="text" id="student-name" placeholder="이름을 입력하세요" class="form-control">
+                </div>
+
+                <div class="grid-3">
+                    <div>
+                        <label class="form-label">학년</label>
+                        <select id="student-grade" class="form-control">
+                            <option value="">학년 선택</option>
+                            <option value="2">2학년</option>
+                            <option value="3">3학년</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">반</label>
+                        <select id="student-class" class="form-control">
+                            <option value="">반 선택</option>
+                            <option value="1">1반</option>
+                            <option value="2">2반</option>
+                            <option value="3">3반</option>
+                            <option value="4">4반</option>
+                            <option value="5">5반</option>
+                            <option value="6">6반</option>
+                            <option value="7">7반</option>
+                            <option value="8">8반</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">번호</label>
+                        <input type="number" id="student-number" placeholder="번호" min="1" max="50" class="form-control">
+                    </div>
+                </div>
+
+                <button type="button" onclick="goToSections()" class="btn-primary">학습 시작</button>
+            </div>
+        </div>
+
+        <!-- 2. 학습 섹션 선택 화면 -->
+        <div id="view-sections" class="hidden-view">
+            <button type="button" onclick="resetToLogin()" class="btn-close" title="정보 다시 입력">×</button>
+            <h1 class="main-title" style="font-size: 24px;">학습 섹션 선택</h1>
+            <p class="sub-title" style="margin-bottom: 20px;">원하는 단어 묶음(차시)을 골라 학습을 시작하세요.</p>
+
+            <div id="section-list" class="form-wrapper scroll-box"></div>
+        </div>
+
+        <!-- 3. 단어 학습 화면 -->
+        <div id="view-study" class="hidden-view">
+            <div class="study-header">
+                <h2 class="study-title">📖 단어 학습 (총 <span id="study-total-count">0</span>개)</h2>
+                <button type="button" onclick="showView('view-sections')" class="link-back">← 섹션 선택으로 돌아가기</button>
+            </div>
+
+            <div class="word-list-frame">
+                <div id="word-list-container" class="scroll-box" style="max-height: 320px;"></div>
+            </div>
+
+            <div class="test-banner">
+                <p>모든 단어를 학습했으면, 테스트를 시작하세요!</p>
+                <button type="button" onclick="startCountdown()" class="btn-pill-indigo">테스트 시작 (단어를 보고, 뜻과 발음 맞추기)</button>
+            </div>
+        </div>
+
+        <!-- 4-1. 카운트다운 화면 (제한시간 30초) -->
+        <div id="view-countdown" class="hidden-view">
+            <div class="test-topbar">
+                <span style="width: 80px;"></span>
+                <span class="timer-text">시간: 30초</span>
+                <span style="width: 80px;"></span>
+            </div>
+            <div class="countdown-box">
+                <span id="countdown-number" class="countdown-num">3</span>
+            </div>
+        </div>
+
+        <!-- 4-2. 테스트 진행 화면 (제한시간 30초) -->
+        <div id="view-test" class="hidden-view">
+            <div class="test-topbar">
+                <span style="width: 80px;"></span>
+                <span class="timer-text">시간: <span id="timer-display">30</span>초</span>
+                <span id="test-progress" class="progress-text" style="width: 80px; text-align: right;">(1 / 15)</span>
+            </div>
+
+            <div class="quiz-word-box">
+                <h2 id="test-word-term" class="quiz-word">空</h2>
+            </div>
+
+            <div class="quiz-inputs">
+                <input type="text" id="input-reading" placeholder="[히라가나/가타카나 발음]" autocomplete="off" class="form-control">
+                <input type="text" id="input-meaning" placeholder="[한글 뜻 (주요 단어만 입력해도 됩니다)]" autocomplete="off" class="form-control">
+                <div style="text-align: center; margin-top: 8px;">
+                    <button type="button" onclick="submitAnswer()" class="btn-pill-green">정답 확인 (Enter)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 테스트 결과 화면 -->
+        <div id="view-result" class="hidden-view">
+            <h1 class="main-title" style="font-size: 24px; margin-bottom: 22px;">테스트 결과</h1>
+
+            <div class="result-box">
+                <p>선택 섹션: <span id="res-section" style="color: #4338ca;"></span></p>
+                <p>학생: <span id="res-name"></span></p>
+                <p>학번: <span id="res-id"></span></p>
+                <p>최종 점수: <span id="res-score" class="result-score">0점 / 100점</span></p>
+                <p class="result-date">시작 시각: <span id="res-start-time"></span></p>
+                <p class="result-date" style="margin-top: 4px;">종료 시각: <span id="res-end-time"></span></p>
+            </div>
+
+            <div id="wrong-answers-box" class="hidden-view" style="margin-bottom: 18px;">
+                <p style="font-size: 12px; font-weight: 700; color: #e11d48; margin-bottom: 6px;">오답 확인</p>
+                <div id="wrong-list" class="scroll-box" style="max-height: 140px;"></div>
+            </div>
+
+            <button type="button" onclick="showView('view-sections')" class="btn-primary">섹션 선택으로 이동</button>
+        </div>
+
+    </div>
+    <script>
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw52NtTAz88HgpbhLi--oaf7aUkZYuAXeG6m9UrSP7MPSMNBdNvYKR3WyI01Ogd--gP/exec";
+
+        // ※ 기존 파일에 있던 2학년(720개), 3학년(359개) 전체 단어 배열을 아래 중괄호 안에 붙여넣으세요!
+        const dataSource = {
+            "2": [
+                 { id: 1, term: "学校", reading: "がっこう", meaning: "학교", type: "Kanji" },
+    { id: 2, term: "古い", reading: "ふるい", meaning: "오래되다", type: "Kanji" },
+    { id: 3, term: "午後", reading: "ごご", meaning: "오후", type: "Kanji" },
+    { id: 4, term: "半分", reading: "はんぶん", meaning: "반 (절반)", type: "Kanji" },
+    { id: 5, term: "買う", reading: "かう", meaning: "사다", type: "Kanji" },
+    { id: 6, term: "発見", reading: "はっけん", meaning: "발견", type: "Kanji" },
+    { id: 7, term: "耳", reading: "みみ", meaning: "귀", type: "Kanji" },
+    { id: 8, term: "お金", reading: "おかね", meaning: "돈", type: "Kanji" },
+    { id: 9, term: "携帯", reading: "けいたい", meaning: "휴대폰", type: "Kanji" },
+    { id: 10, term: "新しい", reading: "あたらしい", meaning: "새롭다", type: "Kanji" },
+    { id: 11, term: "男", reading: "おとこ", meaning: "남자", type: "Kanji" },
+    { id: 12, term: "空", reading: "そら", meaning: "하늘", type: "Kanji" },
+    { id: 13, term: "生まれる", reading: "うまれる", meaning: "태어나다", type: "Kanji" },
+    { id: 14, term: "言う", reading: "いう", meaning: "말하다", type: "Kanji" },
+    { id: 15, term: "店", reading: "みせ", meaning: "가게", type: "Kanji" },
+    { id: 16, term: "食堂", reading: "しょくどう", meaning: "식당", type: "Kanji" },
+    { id: 17, term: "天気", reading: "てんき", meaning: "날씨", type: "Kanji" },
+    { id: 18, term: "後期", reading: "こうき", meaning: "후기", type: "Kanji" },
+    { id: 19, term: "百回", reading: "ひゃっかい", meaning: "백번", type: "Kanji" },
+    { id: 20, term: "安い", reading: "やすい", meaning: "싸다", type: "Kanji" },
+    { id: 21, term: "少ない", reading: "すくない", meaning: "적다", type: "Kanji" },
+    { id: 22, term: "友だち", reading: "ともだち", meaning: "친구", type: "Kanji" },
+    { id: 23, term: "飲む", reading: "のむ", meaning: "마시다", type: "Kanji" },
+    { id: 24, term: "白い", reading: "しろい", meaning: "하얗다", type: "Kanji" },
+    { id: 25, term: "駅前", reading: "えきまえ", meaning: "역앞", type: "Kanji" },
+    { id: 26, term: "母", reading: "はは", meaning: "엄마", type: "Kanji" },
+    { id: 27, term: "下", reading: "した", meaning: "아래", type: "Kanji" },
+    { id: 28, term: "外国", reading: "がいこく", meaning: "외국", type: "Kanji" },
+    { id: 29, term: "毎朝", reading: "まいあさ", meaning: "매일 아침", type: "Kanji" },
+    { id: 30, term: "魚", reading: "さかな", meaning: "물고기", type: "Kanji" },
+    { id: 31, term: "立つ", reading: "たつ", meaning: "일어서다", type: "Kanji" },
+    { id: 32, term: "聞く", reading: "きく", meaning: "듣다 / 묻다", type: "Kanji" },
+    { id: 33, term: "前", reading: "まえ", meaning: "앞 / 전", type: "Kanji" },
+    { id: 34, term: "目", reading: "め", meaning: "눈", type: "Kanji" },
+    { id: 35, term: "道", reading: "みち", meaning: "길", type: "Kanji" },
+    { id: 36, term: "電車", reading: "でんしゃ", meaning: "전철", type: "Kanji" },
+    { id: 37, term: "入口", reading: "いりぐち", meaning: "입구", type: "Kanji" },
+    { id: 38, term: "北", reading: "きた", meaning: "북 (북쪽)", type: "Kanji" },
+    { id: 39, term: "人", reading: "ひと", meaning: "사람", type: "Kanji" },
+    { id: 40, term: "見せる", reading: "みせる", meaning: "보여주다", type: "Kanji" },
+    { id: 41, term: "出る", reading: "でる", meaning: "나가다 (나오다)", type: "Kanji" },
+    { id: 42, term: "大きな", reading: "おおきな", meaning: "큰", type: "Kanji" },
+    { id: 43, term: "週末", reading: "しゅうまつ", meaning: "주말", type: "Kanji" },
+    { id: 44, term: "食べる", reading: "たべる", meaning: "먹다", type: "Kanji" },
+    { id: 45, term: "お先に", reading: "おさきに", meaning: "먼저", type: "Kanji" },
+    { id: 46, term: "来週", reading: "らいしゅう", meaning: "다음주", type: "Kanji" },
+    { id: 47, term: "休む", reading: "やすむ", meaning: "쉬다", type: "Kanji" },
+    { id: 48, term: "午前中", reading: "ごぜんちゅう", meaning: "오전중", type: "Kanji" },
+    { id: 49, term: "日程", reading: "にってい", meaning: "일정", type: "Kanji" },
+    { id: 50, term: "西", reading: "にし", meaning: "서 (서쪽)", type: "Kanji" },
+    { id: 51, term: "会社", reading: "かいしゃ", meaning: "회사", type: "Kanji" },
+    { id: 52, term: "手紙", reading: "てがみ", meaning: "편지", type: "Kanji" },
+    { id: 53, term: "銀行", reading: "ぎんこう", meaning: "은행", type: "Kanji" },
+    { id: 54, term: "大学", reading: "だいがく", meaning: "대학", type: "Kanji" },
+    { id: 55, term: "雨", reading: "あめ", meaning: "비", type: "Kanji" },
+    { id: 56, term: "休み", reading: "やすみ", meaning: "휴일 (쉬는 시간)", type: "Kanji" },
+    { id: 57, term: "本格的", reading: "ほんかくてき", meaning: "본격적", type: "Kanji" },
+    { id: 58, term: "国", reading: "くに", meaning: "나라", type: "Kanji" },
+    { id: 59, term: "今月", reading: "こんげつ", meaning: "이번달", type: "Kanji" },
+    { id: 60, term: "お父さん", reading: "おとうさん", meaning: "아버지", type: "Kanji" },
+    { id: 61, term: "出す", reading: "だす", meaning: "꺼내다", type: "Kanji" },
+    { id: 62, term: "近く", reading: "ちかく", meaning: "근처", type: "Kanji" },
+    { id: 63, term: "南", reading: "みなみ", meaning: "남 (남쪽)", type: "Kanji" },
+    { id: 64, term: "長い", reading: "ながい", meaning: "길다", type: "Kanji" },
+    { id: 65, term: "話", reading: "はなし", meaning: "이야기", type: "Kanji" },
+    { id: 66, term: "後で", reading: "あとで", meaning: "나중에", type: "Kanji" },
+    { id: 67, term: "上げる", reading: "あげる", meaning: "올리다", type: "Kanji" },
+    { id: 68, term: "外", reading: "そと", meaning: "밖", type: "Kanji" },
+    { id: 69, term: "後ろ", reading: "うしろ", meaning: "뒤", type: "Kanji" },
+    { id: 70, term: "春", reading: "はる", meaning: "봄", type: "Kanji" },
+    { id: 71, term: "花見", reading: "はなみ", meaning: "꽃놀이", type: "Kanji" },
+    { id: 72, term: "車", reading: "くるま", meaning: "차", type: "Kanji" },
+    { id: 73, term: "上着", reading: "うわぎ", meaning: "상의 (윗옷)", type: "Kanji" },
+    { id: 74, term: "夏休み", reading: "なつやすみ", meaning: "여름방학", type: "Kanji" },
+    { id: 75, term: "山", reading: "やま", meaning: "산", type: "Kanji" },
+    { id: 76, term: "足", reading: "あし", meaning: "발", type: "Kanji" },
+    { id: 77, term: "名前", reading: "なまえ", meaning: "이름", type: "Kanji" },
+    { id: 78, term: "タクシー", reading: "タクシー", meaning: "택시", type: "Katakana" },
+    { id: 79, term: "来年", reading: "らいねん", meaning: "내년", type: "Kanji" },
+    { id: 80, term: "外国人", reading: "がいこくじん", meaning: "외국인", type: "Kanji" },
+    { id: 81, term: "子供", reading: "こども", meaning: "아이", type: "Kanji" },
+    { id: 82, term: "小さい", reading: "ちいさい", meaning: "작다", type: "Kanji" },
+    { id: 83, term: "東", reading: "ひがし", meaning: "동 (동쪽)", type: "Kanji" },
+    { id: 84, term: "読む", reading: "よむ", meaning: "읽다", type: "Kanji" },
+    { id: 85, term: "カレンダー", reading: "カレンダー", meaning: "달력", type: "Katakana" },
+    { id: 86, term: "会う", reading: "あう", meaning: "만나다", type: "Kanji" },
+    { id: 87, term: "人数", reading: "にんずう", meaning: "인원수", type: "Kanji" },
+    { id: 88, term: "英語", reading: "えいご", meaning: "영어", type: "Kanji" },
+    { id: 89, term: "聞こえる", reading: "きこえる", meaning: "들리다", type: "Kanji" },
+    { id: 90, term: "生命", reading: "せいめい", meaning: "생명", type: "Kanji" },
+    { id: 91, term: "海", reading: "うみ", meaning: "바다", type: "Kanji" },
+    { id: 92, term: "同じだ", reading: "おなじだ", meaning: "같다", type: "Kanji" },
+    { id: 93, term: "先週", reading: "せんしゅう", meaning: "저번주", type: "Kanji" },
+    { id: 94, term: "週末", reading: "しゅうまつ", meaning: "주말", type: "Kanji" },
+    { id: 95, term: "新聞", reading: "しんぶん", meaning: "신문", type: "Kanji" },
+    { id: 96, term: "近所", reading: "きんじょ", meaning: "근처", type: "Kanji" },
+    { id: 97, term: "図書館", reading: "としょかん", meaning: "도서관", type: "Kanji" },
+    { id: 98, term: "青", reading: "あお", meaning: "파랑", type: "Kanji" },
+    { id: 99, term: "鉛筆", reading: "えんぴつ", meaning: "연필", type: "Kanji" },
+    { id: 100, term: "お皿", reading: "おさら", meaning: "접시", type: "Kanji" },
+    { id: 101, term: "角", reading: "かど", meaning: "모퉁이", type: "Kanji" },
+    { id: 102, term: "教室", reading: "きょうしつ", meaning: "교실", type: "Kanji" },
+    { id: 103, term: "生徒", reading: "せいと", meaning: "학생", type: "Kanji" },
+    { id: 104, term: "背", reading: "せい", meaning: "등 (신체)", type: "Kanji" },
+    { id: 105, term: "全部", reading: "ぜんぶ", meaning: "전부", type: "Kanji" },
+    { id: 106, term: "言葉", reading: "ことば", meaning: "말 / 언어", type: "Kanji" },
+    { id: 107, term: "写真", reading: "しゃしん", meaning: "사진", type: "Kanji" },
+    { id: 108, term: "紅茶", reading: "こうちゃ", meaning: "홍차", type: "Kanji" },
+    { id: 109, term: "動物", reading: "どうぶつ", meaning: "동물", type: "Kanji" },
+    { id: 110, term: "暇だ", reading: "ひまだ", meaning: "한가하다", type: "Kanji" },
+    { id: 111, term: "帽子", reading: "ぼうし", meaning: "모자", type: "Kanji" },
+    { id: 112, term: "本棚", reading: "ほんだな", meaning: "책장", type: "Kanji" },
+    { id: 113, term: "猫", reading: "ねこ", meaning: "고양이", type: "Kanji" },
+    { id: 114, term: "誕生日", reading: "たんじょうび", meaning: "생일", type: "Kanji" },
+    { id: 115, term: "晴れ", reading: "はれ", meaning: "맑음", type: "Kanji" },
+    { id: 116, term: "曇り", reading: "くもり", meaning: "흐림", type: "Kanji" },
+    { id: 117, term: "所", reading: "ところ", meaning: "곳 (장소)", type: "Kanji" },
+    { id: 118, term: "鳥", reading: "とり", meaning: "새", type: "Kanji" },
+    { id: 119, term: "毎週", reading: "まいしゅう", meaning: "매주", type: "Kanji" },
+    { id: 120, term: "グループ", reading: "グループ", meaning: "그룹", type: "Katakana" },
+    { id: 121, term: "クーラー", reading: "クーラー", meaning: "에어컨", type: "Katakana" },
+    { id: 122, term: "旅行", reading: "りょこう", meaning: "여행", type: "Kanji" },
+    { id: 123, term: "冷蔵庫", reading: "れいぞうこ", meaning: "냉장고", type: "Kanji" },
+    { id: 124, term: "廊下", reading: "ろうか", meaning: "복도", type: "Kanji" },
+    { id: 125, term: "夕べ", reading: "ゆうべ", meaning: "어제저녁", type: "Kanji" },
+    { id: 126, term: "夜", reading: "よる", meaning: "밤", type: "Kanji" },
+    { id: 127, term: "タオル", reading: "タオル", meaning: "타올", type: "Katakana" },
+    { id: 128, term: "遊ぶ", reading: "あそぶ", meaning: "놀다", type: "Kanji" },
+    { id: 129, term: "洗う", reading: "あらう", meaning: "씻다", type: "Kanji" },
+    { id: 130, term: "要る", reading: "いる", meaning: "필요하다", type: "Kanji" },
+    { id: 131, term: "歩く", reading: "あるく", meaning: "걷다", type: "Kanji" },
+    { id: 132, term: "破る", reading: "やぶる", meaning: "깨다 (부수다)", type: "Kanji" },
+    { id: 133, term: "セール", reading: "セール", meaning: "세일", type: "Katakana" },
+    { id: 134, term: "閉める", reading: "しめる", meaning: "닫다", type: "Kanji" },
+    { id: 135, term: "吸う", reading: "すう", meaning: "(공기) 들이마시다", type: "Kanji" },
+    { id: 136, term: "掃除する", reading: "そうじする", meaning: "청소하다", type: "Kanji" },
+    { id: 137, term: "起きる", reading: "おきる", meaning: "일어나다", type: "Kanji" },
+    { id: 138, term: "無くす", reading: "なくす", meaning: "잃다 / 없애다", type: "Kanji" },
+    { id: 139, term: "付ける", reading: "つける", meaning: "붙이다", type: "Kanji" },
+    { id: 140, term: "勤める", reading: "つとめる", meaning: "근무하다", type: "Kanji" },
+    { id: 141, term: "借りる", reading: "かりる", meaning: "빌리다", type: "Kanji" },
+    { id: 142, term: "切る", reading: "きる", meaning: "자르다", type: "Kanji" },
+    { id: 143, term: "取る", reading: "とる", meaning: "잡다", type: "Kanji" },
+    { id: 144, term: "飛ぶ", reading: "とぶ", meaning: "날다", type: "Kanji" },
+    { id: 145, term: "指す", reading: "さす", meaning: "가리키다", type: "Kanji" },
+    { id: 146, term: "違う", reading: "ちがう", meaning: "다르다", type: "Kanji" },
+    { id: 147, term: "引く", reading: "ひく", meaning: "끌다 (당기다)", type: "Kanji" },
+    { id: 148, term: "始まる", reading: "はじまる", meaning: "시작되다", type: "Kanji" },
+    { id: 149, term: "返す", reading: "かえす", meaning: "돌려주다", type: "Kanji" },
+    { id: 150, term: "場所", reading: "ばしょ", meaning: "장소", type: "Kanji" },
+    { id: 151, term: "渡す", reading: "わたす", meaning: "건네주다", type: "Kanji" },
+    { id: 152, term: "やる", reading: "やる", meaning: "하다 / 주다", type: "Hiragana" },
+    { id: 153, term: "吹く", reading: "ふく", meaning: "(바람) 불다", type: "Kanji" },
+    { id: 154, term: "降る", reading: "ふる", meaning: "(비, 눈) 내리다", type: "Kanji" },
+    { id: 155, term: "はく", reading: "はく", meaning: "(신발) 신다", type: "Hiragana" },
+    { id: 156, term: "磨く", reading: "みがく", meaning: "닦다", type: "Kanji" },
+    { id: 157, term: "曲がる", reading: "まがる", meaning: "구부러지다", type: "Kanji" },
+    { id: 158, term: "疲れる", reading: "つかれる", meaning: "피곤하다", type: "Kanji" },
+    { id: 159, term: "使う", reading: "つかう", meaning: "사용하다", type: "Kanji" },
+    { id: 160, term: "止まる", reading: "とまる", meaning: "멈추다 / 정지하다", type: "Kanji" },
+    { id: 161, term: "習う", reading: "ならう", meaning: "배우다", type: "Kanji" },
+    { id: 162, term: "住む", reading: "すむ", meaning: "살다 (거주하다)", type: "Kanji" },
+    { id: 163, term: "なる", reading: "なる", meaning: "되다", type: "Hiragana" },
+    { id: 164, term: "登る", reading: "のぼる", meaning: "오르다", type: "Kanji" },
+    { id: 165, term: "通る", reading: "とおる", meaning: "통하다", type: "Kanji" },
+    { id: 166, term: "掛かる", reading: "かかる", meaning: "걸리다", type: "Kanji" },
+    { id: 167, term: "泳ぐ", reading: "およぐ", meaning: "수영하다", type: "Kanji" },
+    { id: 168, term: "散歩", reading: "さんぽ", meaning: "산책", type: "Kanji" },
+    { id: 169, term: "睡眠", reading: "すいみん", meaning: "수면", type: "Kanji" },
+    { id: 170, term: "暖かい", reading: "あたたかい", meaning: "따뜻하다", type: "Kanji" },
+    { id: 171, term: "厚い", reading: "あつい", meaning: "두껍다", type: "Kanji" },
+    { id: 172, term: "甘い", reading: "あまい", meaning: "달다", type: "Kanji" },
+    { id: 173, term: "辛い", reading: "からい", meaning: "맵다", type: "Kanji" },
+    { id: 174, term: "忙しい", reading: "いそがしい", meaning: "바쁘다", type: "Kanji" },
+    { id: 175, term: "美味しい", reading: "おいしい", meaning: "맛있다", type: "Kanji" },
+    { id: 176, term: "薄い", reading: "うすい", meaning: "얇다 / 싱겁다 / 연하다", type: "Kanji" },
+    { id: 177, term: "近い", reading: "ちかい", meaning: "가깝다", type: "Kanji" },
+    { id: 178, term: "強い", reading: "つよい", meaning: "강하다", type: "Kanji" },
+    { id: 179, term: "冷たい", reading: "つめたい", meaning: "차갑다", type: "Kanji" },
+    { id: 180, term: "欲しい", reading: "ほしい", meaning: "원하다", type: "Kanji" },
+    { id: 181, term: "黒い", reading: "くろい", meaning: "검다", type: "Kanji" },
+    { id: 182, term: "四角い", reading: "しかくい", meaning: "네모지다", type: "Kanji" },
+    { id: 183, term: "狭い", reading: "せまい", meaning: "좁다", type: "Kanji" },
+    { id: 184, term: "弱い", reading: "よわい", meaning: "약하다", type: "Kanji" },
+    { id: 185, term: "若い", reading: "わかい", meaning: "젊다", type: "Kanji" },
+    { id: 186, term: "悪い", reading: "わるい", meaning: "나쁘다", type: "Kanji" },
+    { id: 187, term: "色々だ", reading: "いろいろだ", meaning: "여러 가지다", type: "Kanji" },
+    { id: 188, term: "賑やかだ", reading: "にぎやかだ", meaning: "번화하다", type: "Kanji" },
+    { id: 189, term: "大丈夫だ", reading: "だいじょうぶだ", meaning: "튼튼하다 / 괜찮다", type: "Kanji" },
+    { id: 190, term: "結構だ", reading: "けっこうだ", meaning: "괜찮다", type: "Kanji" },
+    { id: 191, term: "まずい", reading: "まずい", meaning: "맛없다", type: "Hiragana" },
+    { id: 192, term: "細い", reading: "ほそい", meaning: "가늘다", type: "Kanji" },
+    { id: 193, term: "大切だ", reading: "たいせつだ", meaning: "소중하다", type: "Kanji" },
+    { id: 194, term: "楽しい", reading: "たのしい", meaning: "즐겁다", type: "Kanji" },
+    { id: 195, term: "遅い", reading: "おそい", meaning: "늦다", type: "Kanji" },
+    { id: 196, term: "汚ない", reading: "きたない", meaning: "더럽다", type: "Kanji" },
+    { id: 197, term: "広い", reading: "ひろい", meaning: "넓다", type: "Kanji" },
+    { id: 198, term: "太い", reading: "ふとい", meaning: "굵다", type: "Kanji" },
+    { id: 199, term: "大変だ", reading: "たいへんだ", meaning: "힘들다", type: "Kanji" },
+    { id: 200, term: "下手だ", reading: "へただ", meaning: "잘못하다 / 서투르다", type: "Kanji" },
+    { id: 201, term: "便利だ", reading: "べんりだ", meaning: "편리하다", type: "Kanji" },
+    { id: 202, term: "立派だ", reading: "りっぱだ", meaning: "훌륭하다", type: "Kanji" },
+    { id: 203, term: "上手だ", reading: "じょうずだ", meaning: "능숙하다", type: "Kanji" },
+    { id: 204, term: "たいてい", reading: "たいてい", meaning: "대개, 대부분", type: "Hiragana" },
+    { id: 205, term: "腰", reading: "こし", meaning: "허리", type: "Kanji" },
+    { id: 206, term: "慌てる", reading: "あわてる", meaning: "당황하다", type: "Kanji" },
+    { id: 207, term: "まっすぐ", reading: "まっすぐ", meaning: "똑바로", type: "Hiragana" },
+    { id: 208, term: "もっと", reading: "もっと", meaning: "좀더", type: "Hiragana" },
+    { id: 209, term: "はじめて", reading: "はじめて", meaning: "처음", type: "Hiragana" },
+    { id: 210, term: "楽天的", reading: "らくてんてき", meaning: "낙천적", type: "Kanji" },
+    { id: 211, term: "勿論", reading: "もちろん", meaning: "물론", type: "Kanji" },
+    { id: 212, term: "一度", reading: "いちど", meaning: "한번", type: "Kanji" },
+    { id: 213, term: "セーター", reading: "セーター", meaning: "스웨터", type: "Katakana" },
+    { id: 214, term: "ハンカチ", reading: "ハンカチ", meaning: "손수건", type: "Katakana" },
+    { id: 215, term: "ペット", reading: "ペット", meaning: "애완동물", type: "Katakana" },
+    { id: 216, term: "信じる", reading: "しんじる", meaning: "믿다", type: "Kanji" },
+    { id: 217, term: "ストーブ", reading: "ストーブ", meaning: "난로", type: "Katakana" },
+    { id: 218, term: "シャワー", reading: "シャワー", meaning: "샤워", type: "Katakana" },
+    { id: 219, term: "懐かしい", reading: "なつかしい", meaning: "그립다", type: "Kanji" },
+    { id: 220, term: "腕", reading: "うで", meaning: "팔", type: "Kanji" },
+    { id: 221, term: "壁", reading: "かべ", meaning: "벽", type: "Kanji" },
+    { id: 222, term: "首", reading: "くび", meaning: "목 (신체)", type: "Kanji" },
+    { id: 223, term: "頭", reading: "あたま", meaning: "머리", type: "Kanji" },
+    { id: 224, term: "寂しい", reading: "さびしい", meaning: "쓸쓸하다", type: "Kanji" },
+    { id: 225, term: "驚く", reading: "おどろく", meaning: "놀라다", type: "Kanji" },
+    { id: 226, term: "汗", reading: "あせ", meaning: "땀", type: "Kanji" },
+    { id: 227, term: "にこにこ", reading: "にこにこ", meaning: "싱글벙글", type: "Hiragana" },
+    { id: 228, term: "怒る", reading: "おこる", meaning: "화내다", type: "Kanji" },
+    { id: 229, term: "自転車", reading: "じてんしゃ", meaning: "자전거", type: "Kanji" },
+    { id: 230, term: "窓", reading: "まど", meaning: "창 (창문)", type: "Kanji" },
+    { id: 231, term: "悲しい", reading: "かなしい", meaning: "슬프다", type: "Kanji" },
+    { id: 232, term: "嬉しい", reading: "うれしい", meaning: "기쁘다", type: "Kanji" },
+    { id: 233, term: "困る", reading: "こまる", meaning: "곤란하다", type: "Kanji" },
+    { id: 234, term: "がっかり", reading: "がっかり", meaning: "실망", type: "Hiragana" },
+    { id: 235, term: "膝", reading: "ひざ", meaning: "무릎", type: "Kanji" },
+    { id: 236, term: "傘", reading: "かさ", meaning: "우산", type: "Kanji" },
+    { id: 237, term: "安心", reading: "あんしん", meaning: "안심", type: "Kanji" },
+    { id: 238, term: "心配", reading: "しんぱい", meaning: "걱정", type: "Kanji" },
+    { id: 239, term: "深刻", reading: "しんこく", meaning: "심각", type: "Kanji" },
+    { id: 240, term: "真っ赤な", reading: "まっかな", meaning: "새빨간", type: "Kanji" },
+    { id: 241, term: "緊張", reading: "きんちょう", meaning: "긴장", type: "Kanji" },
+    { id: 242, term: "太る", reading: "ふとる", meaning: "살찌다", type: "Kanji" },
+    { id: 243, term: "痩せる", reading: "やせる", meaning: "야위다", type: "Kanji" },
+    { id: 244, term: "下着", reading: "したぎ", meaning: "속옷", type: "Kanji" },
+    { id: 245, term: "傷", reading: "きず", meaning: "상처", type: "Kanji" },
+    { id: 246, term: "泣き虫", reading: "なきむし", meaning: "울보", type: "Kanji" },
+    { id: 247, term: "派手だ", reading: "はでだ", meaning: "화려하다", type: "Kanji" },
+    { id: 248, term: "地味だ", reading: "じみだ", meaning: "수수하다", type: "Kanji" },
+    { id: 249, term: "美人", reading: "びじん", meaning: "미인", type: "Kanji" },
+    { id: 250, term: "半そで", reading: "はんそで", meaning: "반팔옷", type: "Kanji" },
+    { id: 251, term: "おしゃれ", reading: "おしゃれ", meaning: "멋쟁이", type: "Hiragana" },
+    { id: 252, term: "背広", reading: "せびろ", meaning: "정장", type: "Kanji" },
+    { id: 253, term: "けちだ", reading: "けちだ", meaning: "인색하다", type: "Hiragana" },
+    { id: 254, term: "反応", reading: "はんのう", meaning: "반응", type: "Kanji" },
+    { id: 255, term: "田舎", reading: "いなか", meaning: "시골", type: "Kanji" },
+    { id: 256, term: "気持ち", reading: "きもち", meaning: "기분", type: "Kanji" },
+    { id: 257, term: "神経", reading: "しんけい", meaning: "신경", type: "Kanji" },
+    { id: 258, term: "紙", reading: "かみ", meaning: "종이", type: "Kanji" },
+    { id: 259, term: "感じ", reading: "かんじ", meaning: "느낌", type: "Kanji" },
+    { id: 260, term: "音", reading: "おと", meaning: "소리", type: "Kanji" },
+    { id: 261, term: "文句", reading: "もんく", meaning: "불평", type: "Kanji" },
+    { id: 262, term: "注意", reading: "ちゅうい", meaning: "주의", type: "Kanji" },
+    { id: 263, term: "ずるい", reading: "ずるい", meaning: "교활하다", type: "Hiragana" },
+    { id: 264, term: "励ます", reading: "はげます", meaning: "격려하다", type: "Kanji" },
+    { id: 265, term: "呼吸", reading: "こきゅう", meaning: "호흡", type: "Kanji" },
+    { id: 266, term: "振る", reading: "ふる", meaning: "흔들다", type: "Kanji" },
+    { id: 267, term: "歌う", reading: "うたう", meaning: "노래부르다", type: "Kanji" },
+    { id: 268, term: "化粧", reading: "けしょう", meaning: "화장", type: "Kanji" },
+    { id: 269, term: "踊る", reading: "おどる", meaning: "춤추다", type: "Kanji" },
+    { id: 270, term: "干す", reading: "ほす", meaning: "말리다", type: "Kanji" },
+    { id: 271, term: "片付ける", reading: "かたづける", meaning: "정리하다", type: "Kanji" },
+    { id: 272, term: "種", reading: "たね", meaning: "씨앗", type: "Kanji" },
+    { id: 273, term: "宿題", reading: "しゅくだい", meaning: "숙제", type: "Kanji" },
+    { id: 274, term: "庭", reading: "にわ", meaning: "정원", type: "Kanji" },
+    { id: 275, term: "芝", reading: "しば", meaning: "잔디", type: "Kanji" },
+    { id: 276, term: "湖", reading: "みずうみ", meaning: "호수", type: "Kanji" },
+    { id: 277, term: "放送", reading: "ほうそう", meaning: "방송", type: "Kanji" },
+    { id: 278, term: "商品", reading: "しょうひん", meaning: "상품", type: "Kanji" },
+    { id: 279, term: "指", reading: "ゆび", meaning: "손가락", type: "Kanji" },
+    { id: 280, term: "建物", reading: "たてもの", meaning: "건물", type: "Kanji" },
+    { id: 281, term: "板", reading: "いた", meaning: "판자", type: "Kanji" },
+    { id: 282, term: "柱", reading: "はしら", meaning: "기둥", type: "Kanji" },
+    { id: 283, term: "切符", reading: "きっぷ", meaning: "표 (티켓)", type: "Kanji" },
+    { id: 284, term: "投げる", reading: "なげる", meaning: "던지다", type: "Kanji" },
+    { id: 285, term: "抱く", reading: "だく", meaning: "껴안다", type: "Kanji" },
+    { id: 286, term: "ラケット", reading: "ラケット", meaning: "라켓", type: "Katakana" },
+    { id: 287, term: "誉める", reading: "ほめる", meaning: "칭찬하다", type: "Kanji" },
+    { id: 288, term: "叱る", reading: "しかる", meaning: "꾸짖다", type: "Kanji" },
+    { id: 289, term: "火山", reading: "かざん", meaning: "화산", type: "Kanji" },
+    { id: 290, term: "ゴミ箱", reading: "ゴミ箱", meaning: "휴지통", type: "Kanji" },
+    { id: 291, term: "部屋", reading: "へや", meaning: "방", type: "Kanji" },
+    { id: 292, term: "公園", reading: "こうえん", meaning: "공원", type: "Kanji" },
+    { id: 293, term: "首都", reading: "しゅと", meaning: "수도", type: "Kanji" },
+    { id: 294, term: "自信", reading: "じしん", meaning: "자신", type: "Kanji" },
+    { id: 295, term: "地震", reading: "じしん", meaning: "지진", type: "Kanji" },
+    { id: 296, term: "倒れる", reading: "たおれる", meaning: "쓰러지다", type: "Kanji" },
+    { id: 297, term: "道路", reading: "どうろ", meaning: "도로", type: "Kanji" },
+    { id: 298, term: "赤ちゃん", reading: "あかちゃん", meaning: "아기", type: "Kanji" },
+    { id: 299, term: "森", reading: "もり", meaning: "숲", type: "Kanji" },
+    { id: 300, term: "飛行機", reading: "ひこうき", meaning: "비행기", type: "Kanji" },
+    { id: 301, term: "警察", reading: "けいさつ", meaning: "경찰", type: "Kanji" },
+    { id: 302, term: "調味料", reading: "ちょうみりょう", meaning: "조미료", type: "Kanji" },
+    { id: 303, term: "豚", reading: "ぶた", meaning: "돼지", type: "Kanji" },
+    { id: 304, term: "すっぱい", reading: "すっぱい", meaning: "시큼하다 (맛)", type: "Hiragana" },
+    { id: 305, term: "苦い", reading: "にがい", meaning: "쓰다 (맛)", type: "Kanji" },
+    { id: 306, term: "渋い", reading: "しぶい", meaning: "떫다 (맛)", type: "Kanji" },
+    { id: 307, term: "焼く", reading: "やく", meaning: "굽다", type: "Kanji" },
+    { id: 308, term: "刻む", reading: "きざむ", meaning: "잘게 썰다", type: "Kanji" },
+    { id: 309, term: "茹でる", reading: "ゆでる", meaning: "데치다", type: "Kanji" },
+    { id: 310, term: "兄弟", reading: "きょうだい", meaning: "형제", type: "Kanji" },
+    { id: 311, term: "奥さん", reading: "おくさん", meaning: "(남의) 부인", type: "Kanji" },
+    { id: 312, term: "夫", reading: "おっと", meaning: "남편", type: "Kanji" },
+    { id: 313, term: "家内", reading: "かない", meaning: "부인", type: "Kanji" },
+    { id: 314, term: "スーツ", reading: "スーツ", meaning: "정장", type: "Katakana" },
+    { id: 315, term: "姉", reading: "あね", meaning: "누나", type: "Kanji" },
+    { id: 316, term: "予習", reading: "よしゅう", meaning: "예습", type: "Kanji" },
+    { id: 317, term: "工場", reading: "こうじょう", meaning: "공장", type: "Kanji" },
+    { id: 318, term: "歌詞", reading: "かし", meaning: "가사", type: "Kanji" },
+    { id: 319, term: "釣", reading: "つり", meaning: "낚시", type: "Kanji" },
+    { id: 320, term: "夜中", reading: "よなか", meaning: "한밤중", type: "Kanji" },
+    { id: 321, term: "椅子", reading: "いす", meaning: "의자", type: "Kanji" },
+    { id: 322, term: "病院", reading: "びょういん", meaning: "병원", type: "Kanji" },
+    { id: 323, term: "挨拶", reading: "あいさつ", meaning: "인사", type: "Kanji" },
+    { id: 324, term: "返事", reading: "へんじ", meaning: "대답", type: "Kanji" },
+    { id: 325, term: "復習", reading: "ふくしゅう", meaning: "복습", type: "Kanji" },
+    { id: 326, term: "お見舞い", reading: "おみまい", meaning: "병문안", type: "Kanji" },
+    { id: 327, term: "隅", reading: "すみ", meaning: "구석", type: "Kanji" },
+    { id: 328, term: "声", reading: "こえ", meaning: "목소리", type: "Kanji" },
+    { id: 329, term: "美術", reading: "びじゅつ", meaning: "미술", type: "Kanji" },
+    { id: 330, term: "力", reading: "ちから", meaning: "힘", type: "Kanji" },
+    { id: 331, term: "事件", reading: "じけん", meaning: "사건", type: "Kanji" },
+    { id: 332, term: "準備", reading: "じゅんび", meaning: "준비", type: "Kanji" },
+    { id: 333, term: "季節", reading: "きせつ", meaning: "계절", type: "Kanji" },
+    { id: 334, term: "温度", reading: "おんど", meaning: "온도", type: "Kanji" },
+    { id: 335, term: "変だ", reading: "へんだ", meaning: "이상하다", type: "Kanji" },
+    { id: 336, term: "お土産", reading: "おみやげ", meaning: "선물", type: "Kanji" },
+    { id: 337, term: "売り場", reading: "うりば", meaning: "매장", type: "Kanji" },
+    { id: 338, term: "食料品", reading: "しょくりょうひん", meaning: "식료품", type: "Kanji" },
+    { id: 339, term: "お祝い", reading: "おいわい", meaning: "축하", type: "Kanji" },
+    { id: 340, term: "留守", reading: "るす", meaning: "부재중", type: "Kanji" },
+    { id: 341, term: "写真", reading: "しゃしん", meaning: "사진", type: "Kanji" },
+    { id: 342, term: "お嬢さん", reading: "おじょうさん", meaning: "아가씨", type: "Kanji" },
+    { id: 343, term: "腕", reading: "うで", meaning: "팔", type: "Kanji" },
+    { id: 344, term: "お礼", reading: "おれい", meaning: "답례", type: "Kanji" },
+    { id: 345, term: "薬", reading: "くすり", meaning: "약", type: "Kanji" },
+    { id: 346, term: "鼻", reading: "はな", meaning: "코", type: "Kanji" },
+    { id: 347, term: "お茶", reading: "おちゃ", meaning: "차", type: "Kanji" },
+    { id: 348, term: "深さ", reading: "ふかさ", meaning: "깊이", type: "Kanji" },
+    { id: 349, term: "引き出し", reading: "ひきだし", meaning: "서랍", type: "Kanji" },
+    { id: 350, term: "約束", reading: "やくそく", meaning: "약속", type: "Kanji" },
+    { id: 351, term: "運動", reading: "うんどう", meaning: "운동", type: "Kanji" },
+    { id: 352, term: "再来週", reading: "さらいしゅう", meaning: "다다음주", type: "Kanji" },
+    { id: 353, term: "眼鏡", reading: "めがね", meaning: "안경", type: "Kanji" },
+    { id: 354, term: "意見", reading: "いけん", meaning: "의견", type: "Kanji" },
+    { id: 355, term: "引っ越し", reading: "ひっこし", meaning: "이사", type: "Kanji" },
+    { id: 356, term: "退院", reading: "たいいん", meaning: "퇴원", type: "Kanji" },
+    { id: 357, term: "店員", reading: "てんいん", meaning: "점원", type: "Kanji" },
+    { id: 358, term: "校長", reading: "こうちょう", meaning: "교장", type: "Kanji" },
+    { id: 359, term: "理由", reading: "りゆう", meaning: "이유", type: "Kanji" },
+    { id: 360, term: "祭り", reading: "まつり", meaning: "축제", type: "Kanji" },
+    { id: 361, term: "警官", reading: "けいかん", meaning: "경관 (경찰)", type: "Kanji" },
+    { id: 362, term: "冷房", reading: "れいぼう", meaning: "냉방", type: "Kanji" },
+    { id: 363, term: "日本製", reading: "にほんせい", meaning: "일본제", type: "Kanji" },
+    { id: 364, term: "将来", reading: "しょうらい", meaning: "장래", type: "Kanji" },
+    { id: 365, term: "専攻", reading: "せんこう", meaning: "전공", type: "Kanji" },
+    { id: 366, term: "住所", reading: "じゅうしょ", meaning: "주소", type: "Kanji" },
+    { id: 367, term: "服", reading: "ふく", meaning: "옷", type: "Kanji" },
+    { id: 368, term: "入院", reading: "にゅういん", meaning: "입원", type: "Kanji" },
+    { id: 369, term: "教会", reading: "きょうかい", meaning: "교회", type: "Kanji" },
+    { id: 370, term: "屋上", reading: "おくじょう", meaning: "옥상", type: "Kanji" },
+    { id: 371, term: "映画", reading: "えいが", meaning: "영화", type: "Kanji" },
+    { id: 372, term: "空気", reading: "くうき", meaning: "공기", type: "Kanji" },
+    { id: 373, term: "仕事", reading: "しごと", meaning: "일", type: "Kanji" },
+    { id: 374, term: "世界", reading: "せかい", meaning: "세계", type: "Kanji" },
+    { id: 375, term: "品物", reading: "しなもの", meaning: "물건", type: "Kanji" },
+    { id: 376, term: "去年", reading: "きょねん", meaning: "작년", type: "Kanji" },
+    { id: 377, term: "西洋", reading: "せいよう", meaning: "서양", type: "Kanji" },
+    { id: 378, term: "会話", reading: "かいわ", meaning: "회화", type: "Kanji" },
+    { id: 379, term: "東洋", reading: "とうよう", meaning: "동양", type: "Kanji" },
+    { id: 380, term: "台風", reading: "たいふう", meaning: "태풍", type: "Kanji" },
+    { id: 381, term: "出発", reading: "しゅっぱつ", meaning: "출발", type: "Kanji" },
+    { id: 382, term: "計画", reading: "けいかく", meaning: "계획", type: "Kanji" },
+    { id: 383, term: "夕飯", reading: "ゆうはん", meaning: "저녁식사", type: "Kanji" },
+    { id: 384, term: "料理", reading: "りょうり", meaning: "요리", type: "Kanji" },
+    { id: 385, term: "研究", reading: "けんきゅう", meaning: "연구", type: "Kanji" },
+    { id: 386, term: "暖房", reading: "だんぼう", meaning: "난방", type: "Kanji" },
+    { id: 387, term: "日記", reading: "にっき", meaning: "일기", type: "Kanji" },
+    { id: 388, term: "寮", reading: "りょう", meaning: "기숙사", type: "Kanji" },
+    { id: 389, term: "港", reading: "みなと", meaning: "항구", type: "Kanji" },
+    { id: 390, term: "手袋", reading: "てぶくろ", meaning: "장갑", type: "Kanji" },
+    { id: 391, term: "趣味", reading: "しゅみ", meaning: "취미", type: "Kanji" },
+    { id: 392, term: "お寺", reading: "おてら", meaning: "절", type: "Kanji" },
+    { id: 393, term: "絵", reading: "え", meaning: "그림", type: "Kanji" },
+    { id: 394, term: "交番", reading: "こうばん", meaning: "지구대 (파출소)", type: "Kanji" },
+    { id: 395, term: "空港", reading: "くうこう", meaning: "공항", type: "Kanji" },
+    { id: 396, term: "看護婦", reading: "かんごふ", meaning: "간호사", type: "Kanji" },
+    { id: 397, term: "安定", reading: "あんてい", meaning: "안정", type: "Kanji" },
+    { id: 398, term: "位置", reading: "いち", meaning: "위치", type: "Kanji" },
+    { id: 399, term: "宇宙", reading: "うちゅう", meaning: "우주", type: "Kanji" },
+    { id: 400, term: "移動", reading: "いどう", meaning: "이동", type: "Kanji" },
+    { id: 401, term: "教育", reading: "きょういく", meaning: "교육", type: "Kanji" },
+    { id: 402, term: "休息", reading: "きゅうそく", meaning: "휴식", type: "Kanji" },
+    { id: 403, term: "共同", reading: "きょうどう", meaning: "공동", type: "Kanji" },
+    { id: 404, term: "幸運", reading: "こううん", meaning: "행운", type: "Kanji" },
+    { id: 405, term: "減少", reading: "げんしょう", meaning: "감소", type: "Kanji" },
+    { id: 406, term: "計算", reading: "けいさん", meaning: "계산", type: "Kanji" },
+    { id: 407, term: "経営", reading: "けいえい", meaning: "경영", type: "Kanji" },
+    { id: 408, term: "許可", reading: "きょか", meaning: "허가", type: "Kanji" },
+    { id: 409, term: "性格", reading: "せいかく", meaning: "성격", type: "Kanji" },
+    { id: 410, term: "生活", reading: "せいかつ", meaning: "생활", type: "Kanji" },
+    { id: 411, term: "反対", reading: "はんたい", meaning: "반대", type: "Kanji" },
+    { id: 412, term: "他人", reading: "たにん", meaning: "타인", type: "Kanji" },
+    { id: 413, term: "努力", reading: "どりょく", meaning: "노력", type: "Kanji" },
+    { id: 414, term: "内容", reading: "ないよう", meaning: "내용", type: "Kanji" },
+    { id: 415, term: "必要", reading: "ひつよう", meaning: "필요", type: "Kanji" },
+    { id: 416, term: "販売", reading: "はんばい", meaning: "판매", type: "Kanji" },
+    { id: 417, term: "全部", reading: "ぜんぶ", meaning: "전부", type: "Kanji" },
+    { id: 418, term: "相談", reading: "そうだん", meaning: "상담", type: "Kanji" },
+    { id: 419, term: "調査", reading: "ちょうさ", meaning: "조사", type: "Kanji" },
+    { id: 420, term: "交通", reading: "こうつう", meaning: "교통", type: "Kanji" },
+    { id: 421, term: "実現", reading: "じつげん", meaning: "실현", type: "Kanji" },
+    { id: 422, term: "信用", reading: "しんよう", meaning: "신용", type: "Kanji" },
+    { id: 423, term: "手段", reading: "しゅだん", meaning: "수단", type: "Kanji" },
+    { id: 424, term: "段階", reading: "だんかい", meaning: "단계", type: "Kanji" },
+    { id: 425, term: "性別", reading: "せいべつ", meaning: "성별", type: "Kanji" },
+    { id: 426, term: "生産", reading: "せいさん", meaning: "생산", type: "Kanji" },
+    { id: 427, term: "最高", reading: "さいこう", meaning: "최고", type: "Kanji" },
+    { id: 428, term: "才能", reading: "さいのう", meaning: "재능", type: "Kanji" },
+    { id: 429, term: "国際", reading: "こくさい", meaning: "국제", type: "Kanji" },
+    { id: 430, term: "変化", reading: "へんか", meaning: "변화", type: "Kanji" },
+    { id: 431, term: "労働", reading: "ろうどう", meaning: "노동", type: "Kanji" },
+    { id: 432, term: "恋愛", reading: "れんあい", meaning: "연애", type: "Kanji" },
+    { id: 433, term: "方法", reading: "ほうほう", meaning: "방법", type: "Kanji" },
+    { id: 434, term: "個人的", reading: "こじんてき", meaning: "개인적", type: "Kanji" },
+    { id: 435, term: "可能性", reading: "かのうせい", meaning: "가능성", type: "Kanji" },
+    { id: 436, term: "目的", reading: "もくてき", meaning: "목적", type: "Kanji" },
+    { id: 437, term: "予算", reading: "よさん", meaning: "예산", type: "Kanji" },
+    { id: 438, term: "流行", reading: "りゅうこう", meaning: "유행", type: "Kanji" },
+    { id: 439, term: "貿易", reading: "ぼうえき", meaning: "무역", type: "Kanji" },
+    { id: 440, term: "部品", reading: "ぶひん", meaning: "부품", type: "Kanji" },
+    { id: 441, term: "募集", reading: "ぼしゅう", meaning: "모집", type: "Kanji" },
+    { id: 442, term: "連続", reading: "れんぞく", meaning: "연속", type: "Kanji" },
+    { id: 443, term: "全国", reading: "ぜんこく", meaning: "전국", type: "Kanji" },
+    { id: 444, term: "爆弾", reading: "ばくだん", meaning: "폭탄", type: "Kanji" },
+    { id: 445, term: "肩", reading: "かた", meaning: "어깨", type: "Kanji" },
+    { id: 446, term: "相手", reading: "あいて", meaning: "상대", type: "Kanji" },
+    { id: 447, term: "荷物", reading: "にもつ", meaning: "짐", type: "Kanji" },
+    { id: 448, term: "小包", reading: "こづつみ", meaning: "소포", type: "Kanji" },
+    { id: 449, term: "折る", reading: "おる", meaning: "접다", type: "Kanji" },
+    { id: 450, term: "深夜", reading: "しんや", meaning: "심야", type: "Kanji" },
+    { id: 451, term: "役割", reading: "やくわり", meaning: "역할", type: "Kanji" },
+    { id: 452, term: "昔話", reading: "むかしばなし", meaning: "옛날이야기", type: "Kanji" },
+    { id: 453, term: "光", reading: "ひかり", meaning: "빛", type: "Kanji" },
+    { id: 454, term: "育つ", reading: "そだつ", meaning: "자라다", type: "Kanji" },
+    { id: 455, term: "流す", reading: "ながす", meaning: "흘리다", type: "Kanji" },
+    { id: 456, term: "踏む", reading: "ふむ", meaning: "밟다", type: "Kanji" },
+    { id: 457, term: "学者", reading: "がくしゃ", meaning: "학자", type: "Kanji" },
+    { id: 458, term: "過去", reading: "かこ", meaning: "과거", type: "Kanji" },
+    { id: 459, term: "光景", reading: "こうけい", meaning: "광경", type: "Kanji" },
+    { id: 460, term: "信頼", reading: "しんらい", meaning: "신뢰", type: "Kanji" },
+    { id: 461, term: "最新", reading: "さいしん", meaning: "최신", type: "Kanji" },
+    { id: 462, term: "血圧", reading: "けつあつ", meaning: "혈압", type: "Kanji" },
+    { id: 463, term: "解決", reading: "かいけつ", meaning: "해결", type: "Kanji" },
+    { id: 464, term: "家具", reading: "かぐ", meaning: "가구", type: "Kanji" },
+    { id: 465, term: "課題", reading: "かだい", meaning: "과제", type: "Kanji" },
+    { id: 466, term: "観客", reading: "かんきゃく", meaning: "관객", type: "Kanji" },
+    { id: 467, term: "気温", reading: "きおん", meaning: "기온", type: "Kanji" },
+    { id: 468, term: "指示", reading: "しじ", meaning: "지시", type: "Kanji" },
+    { id: 469, term: "行動", reading: "こうどう", meaning: "행동", type: "Kanji" },
+    { id: 470, term: "正面", reading: "しょうめん", meaning: "정면", type: "Kanji" },
+    { id: 471, term: "自由", reading: "じゆう", meaning: "자유", type: "Kanji" },
+    { id: 472, term: "集合", reading: "しゅうごう", meaning: "집합", type: "Kanji" },
+    { id: 473, term: "長所", reading: "ちょうしょ", meaning: "장점", type: "Kanji" },
+    { id: 474, term: "自習", reading: "じしゅう", meaning: "자습", type: "Kanji" },
+    { id: 475, term: "体力", reading: "たいりょく", meaning: "체력", type: "Kanji" },
+    { id: 476, term: "通訳", reading: "つうやく", meaning: "통역", type: "Kanji" },
+    { id: 477, term: "中央", reading: "ちゅうおう", meaning: "중앙", type: "Kanji" },
+    { id: 478, term: "正式", reading: "せいしき", meaning: "정식", type: "Kanji" },
+    { id: 479, term: "水泳", reading: "すいえい", meaning: "수영", type: "Kanji" },
+    { id: 480, term: "人生", reading: "じんせい", meaning: "인생", type: "Kanji" },
+    { id: 481, term: "周囲", reading: "しゅうい", meaning: "주위", type: "Kanji" },
+    { id: 482, term: "商品", reading: "しょうひん", meaning: "상품", type: "Kanji" },
+    { id: 483, term: "住宅", reading: "じゅうたく", meaning: "주택", type: "Kanji" },
+    { id: 484, term: "人間", reading: "にんげん", meaning: "인간", type: "Kanji" },
+    { id: 485, term: "重要", reading: "じゅうよう", meaning: "중요", type: "Kanji" },
+    { id: 486, term: "人気", reading: "にんき", meaning: "인기", type: "Kanji" },
+    { id: 487, term: "都心", reading: "としん", meaning: "도심", type: "Kanji" },
+    { id: 488, term: "定期的に", reading: "ていきてきに", meaning: "정기적으로", type: "Kanji" },
+    { id: 489, term: "同時", reading: "どうじ", meaning: "동시", type: "Kanji" },
+    { id: 490, term: "有料", reading: "ゆうりょう", meaning: "유료", type: "Kanji" },
+    { id: 491, term: "平和", reading: "へいわ", meaning: "평화", type: "Kanji" },
+    { id: 492, term: "未来", reading: "みらい", meaning: "미래", type: "Kanji" },
+    { id: 493, term: "変化", reading: "へんか", meaning: "변화", type: "Kanji" },
+    { id: 494, term: "名誉", reading: "めいよ", meaning: "명예", type: "Kanji" },
+    { id: 495, term: "費用", reading: "ひよう", meaning: "비용", type: "Kanji" },
+    { id: 496, term: "人物", reading: "じんぶつ", meaning: "인물", type: "Kanji" },
+    { id: 497, term: "信用", reading: "しんよう", meaning: "신용", type: "Kanji" },
+    { id: 498, term: "出席", reading: "しゅっせき", meaning: "출석", type: "Kanji" },
+    { id: 499, term: "表現", reading: "ひょうげん", meaning: "표현", type: "Kanji" },
+    { id: 500, term: "発生", reading: "はっせい", meaning: "발생", type: "Kanji" },
+    { id: 501, term: "分野", reading: "ぶんや", meaning: "분야", type: "Kanji" },
+    { id: 502, term: "面接", reading: "めんせつ", meaning: "면접", type: "Kanji" },
+    { id: 503, term: "理解", reading: "りかい", meaning: "이해", type: "Kanji" },
+    { id: 504, term: "必ず", reading: "かならず", meaning: "반드시", type: "Kanji" },
+    { id: 505, term: "若者", reading: "わかもの", meaning: "젊은이", type: "Kanji" },
+    { id: 506, term: "家賃", reading: "やちん", meaning: "집세", type: "Kanji" },
+    { id: 507, term: "受ける", reading: "うける", meaning: "받다", type: "Kanji" },
+    { id: 508, term: "失う", reading: "うしなう", meaning: "잃다 / 잃어버리다", type: "Kanji" },
+    { id: 509, term: "残業", reading: "ざんぎょう", meaning: "잔업", type: "Kanji" },
+    { id: 510, term: "働く", reading: "はたらく", meaning: "일하다", type: "Kanji" },
+    { id: 511, term: "忘れる", reading: "わすれる", meaning: "잊다", type: "Kanji" },
+    { id: 512, term: "払う", reading: "はらう", meaning: "지불하다", type: "Kanji" },
+    { id: 513, term: "減る", reading: "へる", meaning: "줄다", type: "Kanji" },
+    { id: 514, term: "行方", reading: "ゆくえ", meaning: "행방", type: "Kanji" },
+    { id: 515, term: "笑顔", reading: "えがお", meaning: "웃는얼굴", type: "Kanji" },
+    { id: 516, term: "今朝", reading: "けさ", meaning: "오늘아침", type: "Kanji" },
+    { id: 517, term: "確認", reading: "かくにん", meaning: "확인", type: "Kanji" },
+    { id: 518, term: "時期", reading: "じき", meaning: "시기", type: "Kanji" },
+    { id: 519, term: "実験", reading: "じっけん", meaning: "실험", type: "Kanji" },
+    { id: 520, term: "管理", reading: "かんり", meaning: "관리", type: "Kanji" },
+    { id: 521, term: "切っ掛け", reading: "きっかけ", meaning: "계기", type: "Kanji" },
+    { id: 522, term: "営業", reading: "えいぎょう", meaning: "영업", type: "Kanji" },
+    { id: 523, term: "感動", reading: "かんどう", meaning: "감동", type: "Kanji" },
+    { id: 524, term: "参加", reading: "さんか", meaning: "참가", type: "Kanji" },
+    { id: 525, term: "希望", reading: "きぼう", meaning: "희망", type: "Kanji" },
+    { id: 526, term: "記入", reading: "きにゅう", meaning: "기입", type: "Kanji" },
+    { id: 527, term: "全体", reading: "ぜんたい", meaning: "전체", type: "Kanji" },
+    { id: 528, term: "順番", reading: "じゅんばん", meaning: "순번", type: "Kanji" },
+    { id: 529, term: "対立", reading: "たいりつ", meaning: "대립", type: "Kanji" },
+    { id: 530, term: "中心", reading: "ちゅうしん", meaning: "중심", type: "Kanji" },
+    { id: 531, term: "通信", reading: "つうしん", meaning: "통신", type: "Kanji" },
+    { id: 532, term: "様子", reading: "ようす", meaning: "모습", type: "Kanji" },
+    { id: 533, term: "会費", reading: "かいひ", meaning: "회비", type: "Kanji" },
+    { id: 534, term: "配達", reading: "はいたつ", meaning: "배달", type: "Kanji" },
+    { id: 535, term: "苦手だ", reading: "にがてだ", meaning: "서툴다", type: "Kanji" },
+    { id: 536, term: "有効だ", reading: "ゆうこうだ", meaning: "유효하다", type: "Kanji" },
+    { id: 537, term: "主に", reading: "おもに", meaning: "주로", type: "Kanji" },
+    { id: 538, term: "論文", reading: "ろんぶん", meaning: "논문", type: "Kanji" },
+    { id: 539, term: "波", reading: "なみ", meaning: "파도", type: "Kanji" },
+    { id: 540, term: "うっかり", reading: "うっかり", meaning: "깜빡", type: "Hiragana" },
+    { id: 541, term: "味", reading: "あじ", meaning: "맛", type: "Kanji" },
+    { id: 542, term: "汚れ", reading: "よごれ", meaning: "더러움", type: "Kanji" },
+    { id: 543, term: "決り", reading: "きまり", meaning: "결정", type: "Kanji" },
+    { id: 544, term: "熱", reading: "ねつ", meaning: "열", type: "Kanji" },
+    { id: 545, term: "運営", reading: "うんえい", meaning: "운영", type: "Kanji" },
+    { id: 546, term: "移民", reading: "いみん", meaning: "이민", type: "Kanji" },
+    { id: 547, term: "引退", reading: "いんたい", meaning: "은퇴", type: "Kanji" },
+    { id: 548, term: "科目", reading: "かもく", meaning: "과목", type: "Kanji" },
+    { id: 549, term: "角度", reading: "かくど", meaning: "각도", type: "Kanji" },
+    { id: 550, term: "監督", reading: "かんとく", meaning: "감독", type: "Kanji" },
+    { id: 551, term: "応用", reading: "おうよう", meaning: "응용", type: "Kanji" },
+    { id: 552, term: "開会式", reading: "かいかいしき", meaning: "개회식", type: "Kanji" },
+    { id: 553, term: "閉会式", reading: "へいかいしき", meaning: "폐회식", type: "Kanji" },
+    { id: 554, term: "往復", reading: "おうふく", meaning: "왕복", type: "Kanji" },
+    { id: 555, term: "一部", reading: "いちぶ", meaning: "일부", type: "Kanji" },
+    { id: 556, term: "認める", reading: "みとめる", meaning: "인정하다", type: "Kanji" },
+    { id: 557, term: "関心", reading: "かんしん", meaning: "관심", type: "Kanji" },
+    { id: 558, term: "活動", reading: "かつどう", meaning: "활동", type: "Kanji" },
+    { id: 559, term: "片道", reading: "かたみち", meaning: "편도", type: "Kanji" },
+    { id: 560, term: "受付", reading: "うけつけ", meaning: "접수", type: "Kanji" },
+    { id: 561, term: "医者", reading: "いしゃ", meaning: "의사", type: "Kanji" },
+    { id: 562, term: "観察", reading: "かんさつ", meaning: "관찰", type: "Kanji" },
+    { id: 563, term: "演奏", reading: "えんそう", meaning: "연주", type: "Kanji" },
+    { id: 564, term: "行動", reading: "こうどう", meaning: "행동", type: "Kanji" },
+    { id: 565, term: "教師", reading: "きょうし", meaning: "교사", type: "Kanji" },
+    { id: 566, term: "雑誌", reading: "ざっし", meaning: "잡지", type: "Kanji" },
+    { id: 567, term: "授業", reading: "じゅぎょう", meaning: "수업", type: "Kanji" },
+    { id: 568, term: "競争", reading: "きょうそう", meaning: "경쟁", type: "Kanji" },
+    { id: 569, term: "混雑", reading: "こんざつ", meaning: "혼잡", type: "Kanji" },
+    { id: 570, term: "自由", reading: "じゆう", meaning: "자유", type: "Kanji" },
+    { id: 571, term: "市民", reading: "しみん", meaning: "시민", type: "Kanji" },
+    { id: 572, term: "原因", reading: "げんいん", meaning: "원인", type: "Kanji" },
+    { id: 573, term: "経由", reading: "けいゆう", meaning: "경유", type: "Kanji" },
+    { id: 574, term: "記念", reading: "きねん", meaning: "기념", type: "Kanji" },
+    { id: 575, term: "実力", reading: "じつりょく", meaning: "실력", type: "Kanji" },
+    { id: 576, term: "司会", reading: "しかい", meaning: "사회", type: "Kanji" },
+    { id: 577, term: "欠点", reading: "けってん", meaning: "결점", type: "Kanji" },
+    { id: 578, term: "決心", reading: "けっしん", meaning: "결심", type: "Kanji" },
+    { id: 579, term: "計算", reading: "けいさん", meaning: "계산", type: "Kanji" },
+    { id: 580, term: "最初", reading: "さいしょ", meaning: "최초", type: "Kanji" },
+    { id: 581, term: "修理", reading: "しゅうり", meaning: "수리", type: "Kanji" },
+    { id: 582, term: "作文", reading: "さくぶん", meaning: "작문", type: "Kanji" },
+    { id: 583, term: "温度", reading: "おんど", meaning: "온도", type: "Kanji" },
+    { id: 584, term: "習慣", reading: "しゅうかん", meaning: "습관", type: "Kanji" },
+    { id: 585, term: "収入", reading: "しゅうにゅう", meaning: "수입", type: "Kanji" },
+    { id: 586, term: "講座", reading: "こうざ", meaning: "강좌", type: "Kanji" },
+    { id: 587, term: "先輩", reading: "せんぱい", meaning: "선배", type: "Kanji" },
+    { id: 588, term: "期待", reading: "きたい", meaning: "기대", type: "Kanji" },
+    { id: 589, term: "禁止", reading: "きんし", meaning: "금지", type: "Kanji" },
+    { id: 590, term: "技術", reading: "ぎじゅつ", meaning: "기술", type: "Kanji" },
+    { id: 591, term: "鉄道", reading: "てつどう", meaning: "철도", type: "Kanji" },
+    { id: 592, term: "秘密", reading: "ひみつ", meaning: "비밀", type: "Kanji" },
+    { id: 593, term: "夫婦", reading: "ふうふ", meaning: "부부", type: "Kanji" },
+    { id: 594, term: "体操", reading: "たいそう", meaning: "체조", type: "Kanji" },
+    { id: 595, term: "性質", reading: "せいしつ", meaning: "성질", type: "Kanji" },
+    { id: 596, term: "面談", reading: "めんだん", meaning: "면담", type: "Kanji" },
+    { id: 597, term: "進歩", reading: "しんぽ", meaning: "진보", type: "Kanji" },
+    { id: 598, term: "手段", reading: "しゅだん", meaning: "수단", type: "Kanji" },
+    { id: 599, term: "直接", reading: "ちょくせつ", meaning: "직접", type: "Kanji" },
+    { id: 600, term: "値段", reading: "ねだん", meaning: "가격", type: "Kanji" },
+    { id: 601, term: "通勤", reading: "つうきん", meaning: "통근", type: "Kanji" },
+    { id: 602, term: "注目", reading: "ちゅうもく", meaning: "주목", type: "Kanji" },
+    { id: 603, term: "電池", reading: "でんち", meaning: "전지", type: "Kanji" },
+    { id: 604, term: "利用", reading: "りよう", meaning: "이용", type: "Kanji" },
+    { id: 605, term: "包丁", reading: "ほうちょう", meaning: "칼", type: "Kanji" },
+    { id: 606, term: "毎晩", reading: "まいばん", meaning: "매일밤", type: "Kanji" },
+    { id: 607, term: "法則", reading: "ほうそく", meaning: "법칙", type: "Kanji" },
+    { id: 608, term: "不満", reading: "ふまん", meaning: "불만", type: "Kanji" },
+    { id: 609, term: "満足", reading: "まんぞく", meaning: "만족", type: "Kanji" },
+    { id: 610, term: "用意", reading: "ようい", meaning: "준비", type: "Kanji" },
+    { id: 611, term: "野菜", reading: "やさい", meaning: "채소", type: "Kanji" },
+    { id: 612, term: "参加費", reading: "さんかひ", meaning: "참가비", type: "Kanji" },
+    { id: 613, term: "会社員", reading: "かいしゃいん", meaning: "회사원", type: "Kanji" },
+    { id: 614, term: "結婚式", reading: "けっこんしき", meaning: "결혼식", type: "Kanji" },
+    { id: 615, term: "冷凍", reading: "れいとう", meaning: "냉동", type: "Kanji" },
+    { id: 616, term: "理想的", reading: "りそうてき", meaning: "이상적", type: "Kanji" },
+    { id: 617, term: "関係", reading: "かんけい", meaning: "관계", type: "Kanji" },
+    { id: 618, term: "考える", reading: "かんがえる", meaning: "생각하다", type: "Kanji" },
+    { id: 619, term: "心", reading: "こころ", meaning: "마음", type: "Kanji" },
+    { id: 620, term: "謝る", reading: "あやまる", meaning: "사과하다", type: "Kanji" },
+    { id: 621, term: "隣", reading: "となり", meaning: "이웃/옆", type: "Kanji" },
+    { id: 622, term: "消える", reading: "きえる", meaning: "사라지다", type: "Kanji" },
+    { id: 623, term: "覚える", reading: "おぼえる", meaning: "외우다", type: "Kanji" },
+    { id: 624, term: "村", reading: "むら", meaning: "마을", type: "Kanji" },
+    { id: 625, term: "相互", reading: "そうご", meaning: "상호", type: "Kanji" },
+    { id: 626, term: "問題", reading: "もんだい", meaning: "문제", type: "Kanji" },
+    { id: 627, term: "契機", reading: "けいき", meaning: "계기", type: "Kanji" },
+    { id: 628, term: "長期", reading: "ちょうき", meaning: "장기", type: "Kanji" },
+    { id: 629, term: "単純だ", reading: "たんじゅんだ", meaning: "단순하다", type: "Kanji" },
+    { id: 630, term: "短期", reading: "たんき", meaning: "단기", type: "Kanji" },
+    { id: 631, term: "大事だ", reading: "だいじだ", meaning: "소중하다", type: "Kanji" },
+    { id: 632, term: "当然だ", reading: "とうぜんだ", meaning: "당연하다", type: "Kanji" },
+    { id: 633, term: "各国", reading: "かっこく", meaning: "각국", type: "Kanji" },
+    { id: 634, term: "温泉", reading: "おんせん", meaning: "온천", type: "Kanji" },
+    { id: 635, term: "宇宙船", reading: "うちゅうせん", meaning: "우주선", type: "Kanji" },
+    { id: 636, term: "同感", reading: "どうかん", meaning: "동감", type: "Kanji" },
+    { id: 637, term: "減少", reading: "げんしょう", meaning: "감소", type: "Kanji" },
+    { id: 638, term: "節約", reading: "せつやく", meaning: "절약", type: "Kanji" },
+    { id: 639, term: "食欲", reading: "しょくよく", meaning: "식욕", type: "Kanji" },
+    { id: 640, term: "残念だ", reading: "ざんねんだ", meaning: "유감스럽다", type: "Kanji" },
+    { id: 641, term: "最低", reading: "さいてい", meaning: "최저", type: "Kanji" },
+    { id: 642, term: "同時", reading: "どうじ", meaning: "동시", type: "Kanji" },
+    { id: 643, term: "成長", reading: "せいちょう", meaning: "성장", type: "Kanji" },
+    { id: 644, term: "全般的に", reading: "ぜんぱんてきに", meaning: "전반적으로", type: "Kanji" },
+    { id: 645, term: "増加", reading: "ぞうか", meaning: "증가", type: "Kanji" },
+    { id: 646, term: "論理", reading: "ろんり", meaning: "논리", type: "Kanji" },
+    { id: 647, term: "野望", reading: "やぼう", meaning: "야망", type: "Kanji" },
+    { id: 648, term: "例外", reading: "れいがい", meaning: "예외", type: "Kanji" },
+    { id: 649, term: "部分的", reading: "ぶぶんてき", meaning: "부분적", type: "Kanji" },
+    { id: 650, term: "髪", reading: "かみ", meaning: "머리카락", type: "Kanji" },
+    { id: 651, term: "係員", reading: "かかりいん", meaning: "담당자", type: "Kanji" },
+    { id: 652, term: "背中", reading: "せなか", meaning: "등 (신체)", type: "Kanji" },
+    { id: 653, term: "骨", reading: "ほね", meaning: "뼈", type: "Kanji" },
+    { id: 654, term: "圧力", reading: "あつりょく", meaning: "압력", type: "Kanji" },
+    { id: 655, term: "一般的に", reading: "いっぱんてきに", meaning: "일반적으로", type: "Kanji" },
+    { id: 656, term: "愛する", reading: "あいする", meaning: "사랑하다", type: "Kanji" },
+    { id: 657, term: "永遠に", reading: "えいえんに", meaning: "영원히", type: "Kanji" },
+    { id: 658, term: "決心", reading: "けっしん", meaning: "결심", type: "Kanji" },
+    { id: 659, term: "限定", reading: "げんてい", meaning: "한정", type: "Kanji" },
+    { id: 660, term: "苦労", reading: "くろう", meaning: "고생", type: "Kanji" },
+    { id: 661, term: "観光", reading: "かんこう", meaning: "관광", type: "Kanji" },
+    { id: 662, term: "学問", reading: "がくもん", meaning: "학문", type: "Kanji" },
+    { id: 663, term: "解決", reading: "かいけつ", meaning: "해결", type: "Kanji" },
+    { id: 664, term: "最大", reading: "さいだい", meaning: "최대", type: "Kanji" },
+    { id: 665, term: "在学中", reading: "ざいがくちゅう", meaning: "재학중", type: "Kanji" },
+    { id: 666, term: "交流", reading: "こうりゅう", meaning: "교류", type: "Kanji" },
+    { id: 667, term: "経験", reading: "けいけん", meaning: "경험", type: "Kanji" },
+    { id: 668, term: "参考", reading: "さんこう", meaning: "참고", type: "Kanji" },
+    { id: 669, term: "種類", reading: "しゅるい", meaning: "종류", type: "Kanji" },
+    { id: 670, term: "失礼", reading: "しつれい", meaning: "실례", type: "Kanji" },
+    { id: 671, term: "失敗", reading: "しっぱい", meaning: "실패", type: "Kanji" },
+    { id: 672, term: "動作", reading: "どうさ", meaning: "동작", type: "Kanji" },
+    { id: 673, term: "全員", reading: "ぜんいん", meaning: "전원", type: "Kanji" },
+    { id: 674, term: "選手", reading: "せんしゅ", meaning: "선수", type: "Kanji" },
+    { id: 675, term: "地下", reading: "ちか", meaning: "지하", type: "Kanji" },
+    { id: 676, term: "駐車", reading: "ちゅうしゃ", meaning: "주차", type: "Kanji" },
+    { id: 677, term: "大陸", reading: "たいりく", meaning: "대륙", type: "Kanji" },
+    { id: 678, term: "作物", reading: "さくもつ", meaning: "작물", type: "Kanji" },
+    { id: 679, term: "閉店", reading: "へいてん", meaning: "폐점", type: "Kanji" },
+    { id: 680, term: "発売", reading: "はつばい", meaning: "발매", type: "Kanji" },
+    { id: 681, term: "発送", reading: "はっそう", meaning: "발송", type: "Kanji" },
+    { id: 682, term: "具体的に", reading: "ぐたいてきに", meaning: "구체적으로", type: "Kanji" },
+    { id: 683, term: "語学", reading: "ごがく", meaning: "어학", type: "Kanji" },
+    { id: 684, term: "成人式", reading: "せいじんしき", meaning: "성인식", type: "Kanji" },
+    { id: 685, term: "岩", reading: "いわ", meaning: "바위", type: "Kanji" },
+    { id: 686, term: "深呼吸", reading: "しんこきゅう", meaning: "심호흡", type: "Kanji" },
+    { id: 687, term: "傷跡", reading: "きずあと", meaning: "흉터", type: "Kanji" },
+    { id: 688, term: "本棚", reading: "ほんだな", meaning: "책장", type: "Kanji" },
+    { id: 689, term: "影響", reading: "えいきょう", meaning: "영향", type: "Kanji" },
+    { id: 690, term: "会長", reading: "かいちょう", meaning: "회장", type: "Kanji" },
+    { id: 691, term: "角度", reading: "かくど", meaning: "각도", type: "Kanji" },
+    { id: 692, term: "課長", reading: "かちょう", meaning: "과장", type: "Kanji" },
+    { id: 693, term: "画面", reading: "がめん", meaning: "화면", type: "Kanji" },
+    { id: 694, term: "液晶", reading: "えきしょう", meaning: "액정", type: "Kanji" },
+    { id: 695, term: "検討", reading: "けんとう", meaning: "검토", type: "Kanji" },
+    { id: 696, term: "喧嘩", reading: "けんか", meaning: "싸움", type: "Kanji" },
+    { id: 697, term: "採用", reading: "さいよう", meaning: "채용", type: "Kanji" },
+    { id: 698, term: "宿泊", reading: "しゅくはく", meaning: "숙박", type: "Kanji" },
+    { id: 699, term: "指定", reading: "してい", meaning: "지정", type: "Kanji" },
+    { id: 700, term: "時代", reading: "じだい", meaning: "시대", type: "Kanji" },
+    { id: 701, term: "診断", reading: "しんだん", meaning: "진단", type: "Kanji" },
+    { id: 702, term: "紹介", reading: "しょうかい", meaning: "소개", type: "Kanji" },
+    { id: 703, term: "製品", reading: "せいひん", meaning: "제품", type: "Kanji" },
+    { id: 704, term: "正門", reading: "せいもん", meaning: "정문", type: "Kanji" },
+    { id: 705, term: "責任", reading: "せきにん", meaning: "책임", type: "Kanji" },
+    { id: 706, term: "単純", reading: "たんじゅん", meaning: "단순", type: "Kanji" },
+    { id: 707, term: "特別", reading: "とくべつ", meaning: "특별", type: "Kanji" },
+    { id: 708, term: "担任", reading: "たんにん", meaning: "담임", type: "Kanji" },
+    { id: 709, term: "特徴", reading: "とくちょう", meaning: "특징", type: "Kanji" },
+    { id: 710, term: "服装", reading: "ふくそう", meaning: "복장", type: "Kanji" },
+    { id: 711, term: "被害", reading: "ひがい", meaning: "피해", type: "Kanji" },
+    { id: 712, term: "途中", reading: "とちゅう", meaning: "도중", type: "Kanji" },
+    { id: 713, term: "階段", reading: "かいだん", meaning: "계단", type: "Kanji" },
+    { id: 714, term: "申込", reading: "もうしこみ", meaning: "신청", type: "Kanji" },
+    { id: 715, term: "油", reading: "あぶら", meaning: "기름", type: "Kanji" },
+    { id: 716, term: "年下", reading: "としした", meaning: "연하", type: "Kanji" },
+    { id: 717, term: "思い出", reading: "おもいで", meaning: "추억", type: "Kanji" },
+    { id: 718, term: "職場", reading: "しょくば", meaning: "직장", type: "Kanji" },
+    { id: 719, term: "火事", reading: "かじ", meaning: "화재", type: "Kanji" },
+    { id: 720, term: "年上", reading: "としうえ", meaning: "연상", type: "Kanji" }
+            ],
+            "3": [
+                { id: 1, term: "合図", reading: "あいず", meaning: "신호, 사인", type: "Kanji" },
+    { id: 2, term: "相手", reading: "あいて", meaning: "상대", type: "Kanji" },
+    { id: 3, term: "あいまい", reading: "あいまい", meaning: "애매", type: "Hiragana" },
+    { id: 4, term: "上がる", reading: "あがる", meaning: "오르다", type: "Kanji" },
+    { id: 5, term: "あきらめる", reading: "あきらめる", meaning: "포기하다", type: "Hiragana" },
+    { id: 6, term: "開く", reading: "あく / ひらく", meaning: "열리다", type: "Kanji" },
+    { id: 7, term: "あくび", reading: "あくび", meaning: "하품", type: "Hiragana" },
+    { id: 8, term: "上げる", reading: "あげる", meaning: "올리다", type: "Kanji" },
+    { id: 9, term: "憧れる", reading: "あこがれる", meaning: "동경하다", type: "Kanji" },
+    { id: 10, term: "浅い", reading: "あさい", meaning: "얕다, 깊지 않다", type: "Kanji" },
+    { id: 11, term: "味", reading: "あじ", meaning: "맛", type: "Kanji" },
+    { id: 12, term: "預ける", reading: "あずける", meaning: "맡기다", type: "Kanji" },
+    { id: 13, term: "汗", reading: "あせ", meaning: "땀", type: "Kanji" },
+    { id: 14, term: "与える", reading: "あたえる", meaning: "주다, 부여하다", type: "Kanji" },
+    { id: 15, term: "海岸", reading: "かいがん", meaning: "해안", type: "Kanji" },
+    { id: 16, term: "会議", reading: "かいぎ", meaning: "회의", type: "Kanji" },
+    { id: 17, term: "会計", reading: "かいけい", meaning: "계산", type: "Kanji" },
+    { id: 18, term: "解決", reading: "かいけつ", meaning: "해결", type: "Kanji" },
+    { id: 19, term: "改札", reading: "かいさつ", meaning: "개찰", type: "Kanji" },
+    { id: 20, term: "回収", reading: "かいしゅう", meaning: "회수", type: "Kanji" },
+    { id: 21, term: "会場", reading: "かいじょう", meaning: "(전시)회장", type: "Kanji" },
+    { id: 22, term: "外食", reading: "がいしょく", meaning: "외식", type: "Kanji" },
+    { id: 23, term: "改造", reading: "かいぞう", meaning: "개조", type: "Kanji" },
+    { id: 24, term: "快適", reading: "かいてき", meaning: "쾌적", type: "Kanji" },
+    { id: 25, term: "会費", reading: "かいひ", meaning: "회비", type: "Kanji" },
+    { id: 26, term: "返す", reading: "かえす", meaning: "돌려주다", type: "Kanji" },
+    { id: 27, term: "価額", reading: "かがく", meaning: "가격", type: "Kanji" },
+    { id: 28, term: "科学", reading: "かがく", meaning: "과학", type: "Kanji" },
+    { id: 29, term: "輝く", reading: "かがやく", meaning: "빛나다, 반짝이다", type: "Kanji" },
+    { id: 30, term: "鍵", reading: "かぎ", meaning: "열쇠", type: "Kanji" },
+    { id: 31, term: "隠す", reading: "かくす", meaning: "숨기다", type: "Kanji" },
+    { id: 32, term: "差", reading: "さ", meaning: "차, 차이", type: "Kanji" },
+    { id: 33, term: "サービス", reading: "サービス", meaning: "서비스", type: "Katakana" },
+    { id: 34, term: "～際", reading: "さい", meaning: "~때", type: "Kanji" },
+    { id: 35, term: "最後", reading: "さいご", meaning: "최후, 마지막", type: "Kanji" },
+    { id: 36, term: "最初", reading: "さいしょ", meaning: "최초", type: "Kanji" },
+    { id: 37, term: "最新", reading: "さいしん", meaning: "최신", type: "Kanji" },
+    { id: 38, term: "サイズ", reading: "サイズ", meaning: "사이즈", type: "Katakana" },
+    { id: 39, term: "最多", reading: "さいた", meaning: "최다", type: "Kanji" },
+    { id: 40, term: "最大", reading: "さいだい", meaning: "최대", type: "Kanji" },
+    { id: 41, term: "才能", reading: "さいのう", meaning: "재능", type: "Kanji" },
+    { id: 42, term: "材料", reading: "ざいりょう", meaning: "재료", type: "Kanji" },
+    { id: 43, term: "幸い", reading: "さいわい", meaning: "다행, 행복", type: "Kanji" },
+    { id: 44, term: "坂", reading: "さか", meaning: "언덕", type: "Kanji" },
+    { id: 45, term: "捜す", reading: "さがす", meaning: "찾다", type: "Kanji" },
+    { id: 46, term: "盛ん", reading: "さかん", meaning: "번성함, 왕성함", type: "Kanji" },
+    { id: 47, term: "作業", reading: "さぎょう", meaning: "작업", type: "Kanji" },
+    { id: 48, term: "作文", reading: "さくぶん", meaning: "작문", type: "Kanji" },
+    { id: 49, term: "体育", reading: "たいいく", meaning: "체육", type: "Kanji" },
+    { id: 50, term: "退院", reading: "たいいん", meaning: "퇴원", type: "Kanji" },
+    { id: 51, term: "代金", reading: "だいきん", meaning: "대금", type: "Kanji" },
+    { id: 52, term: "台所", reading: "だいどころ", meaning: "부엌", type: "Kanji" },
+    { id: 53, term: "代表", reading: "だいひょう", meaning: "대표", type: "Kanji" },
+    { id: 54, term: "台風", reading: "たいふう", meaning: "태풍", type: "Kanji" },
+    { id: 55, term: "大量", reading: "たいりょう", meaning: "대량", type: "Kanji" },
+    { id: 56, term: "内緒", reading: "ないしょ", meaning: "비밀", type: "Kanji" },
+    { id: 57, term: "長い間", reading: "ながいあいだ", meaning: "오랫동안", type: "Kanji" },
+    { id: 58, term: "長生き", reading: "ながいき", meaning: "장수", type: "Kanji" },
+    { id: 59, term: "眺める", reading: "ながめる", meaning: "바라보다", type: "Kanji" },
+    { id: 60, term: "流れる", reading: "ながれる", meaning: "흘러가다, 흐르다", type: "Kanji" },
+    { id: 61, term: "なぜ", reading: "なぜ", meaning: "왜, 어째서", type: "Hiragana" },
+    { id: 62, term: "なぜなら", reading: "なぜなら", meaning: "왜냐하면", type: "Hiragana" },
+    { id: 63, term: "なだらか", reading: "なだらか", meaning: "완만함", type: "Hiragana" },
+    { id: 64, term: "懐かしい", reading: "なつかしい", meaning: "그립다", type: "Kanji" },
+    { id: 65, term: "斜め", reading: "ななめ", meaning: "경사짐, 비스듬함", type: "Kanji" },
+    { id: 66, term: "波", reading: "なみ", meaning: "파도", type: "Kanji" },
+    { id: 67, term: "涙", reading: "なみだ", meaning: "눈물", type: "Kanji" },
+    { id: 68, term: "悩む", reading: "なやむ", meaning: "고민하다, 괴로워하다", type: "Kanji" },
+    { id: 69, term: "習う", reading: "ならう", meaning: "배우다, 익히다", type: "Kanji" },
+    { id: 70, term: "なるべく", reading: "なるべく", meaning: "되도록, 가급적", type: "Hiragana" },
+    { id: 71, term: "慣れる", reading: "なれる", meaning: "익숙해지다", type: "Kanji" },
+    { id: 72, term: "縄", reading: "なわ", meaning: "줄", type: "Kanji" },
+    { id: 73, term: "匂い", reading: "におい", meaning: "(좋은) 냄새", type: "Kanji" },
+    { id: 74, term: "臭い", reading: "におい", meaning: "(안좋은) 냄새", type: "Kanji" },
+    { id: 75, term: "苦い", reading: "にがい", meaning: "(맛) 쓰다", type: "Kanji" },
+    { id: 76, term: "握る", reading: "にぎる", meaning: "쥐다, 잡다", type: "Kanji" },
+    { id: 77, term: "にくむ", reading: "にくむ", meaning: "미워하다, 시기하다", type: "Hiragana" },
+    { id: 78, term: "逃げる", reading: "にげる", meaning: "도망치다, 달아나다", type: "Kanji" },
+    { id: 79, term: "にこにこ", reading: "にこにこ", meaning: "싱글벙글, 생긋생긋", type: "Hiragana" },
+    { id: 80, term: "日常", reading: "にちじょう", meaning: "일상", type: "Kanji" },
+    { id: 81, term: "鈍い", reading: "にぶい", meaning: "둔하다", type: "Kanji" },
+    { id: 82, term: "にらむ", reading: "にらむ", meaning: "노려보다", type: "Hiragana" },
+    { id: 83, term: "歯医者", reading: "はいしゃ", meaning: "치과, 치과의사", type: "Kanji" },
+    { id: 84, term: "場合", reading: "ばあい", meaning: "경우", type: "Kanji" },
+    { id: 85, term: "灰色", reading: "はいいろ", meaning: "회색, 잿빛", type: "Kanji" },
+    { id: 86, term: "配達", reading: "はいたつ", meaning: "배달", type: "Kanji" },
+    { id: 87, term: "生える", reading: "はえる", meaning: "자라다, 나다", type: "Kanji" },
+    { id: 88, term: "ばからしい", reading: "ばからしい", meaning: "어리석다, 시시하다", type: "Hiragana" },
+    { id: 89, term: "測る", reading: "はかる", meaning: "(길이) 재다", type: "Kanji" },
+    { id: 90, term: "運ぶ", reading: "はこぶ", meaning: "옮기다", type: "Kanji" },
+    { id: 91, term: "始め", reading: "はじめ", meaning: "우선, 먼저", type: "Kanji" },
+    { id: 92, term: "初めて", reading: "はじめて", meaning: "처음으로, 비로소", type: "Kanji" },
+    { id: 93, term: "始める", reading: "はじめる", meaning: "시작하다", type: "Kanji" },
+    { id: 94, term: "始まる", reading: "はじまる", meaning: "시작되다", type: "Kanji" },
+    { id: 95, term: "場所", reading: "ばしょ", meaning: "장소", type: "Kanji" },
+    { id: 96, term: "恥ずかしい", reading: "はずかしい", meaning: "부끄럽다", type: "Kanji" },
+    { id: 97, term: "外す", reading: "はずす", meaning: "떼다, 빼다", type: "Kanji" },
+    { id: 98, term: "パターン", reading: "パターン", meaning: "패턴", type: "Katakana" },
+    { id: 99, term: "まあまあ", reading: "まあまあ", meaning: "그럭저럭", type: "Hiragana" },
+    { id: 100, term: "負ける", reading: "まける", meaning: "지다", type: "Kanji" },
+    { id: 101, term: "真心", reading: "まごころ", meaning: "진심", type: "Kanji" },
+    { id: 102, term: "まごまご", reading: "まごまご", meaning: "우물쭈물", type: "Hiragana" },
+    { id: 103, term: "増す", reading: "ます", meaning: "늘다, 더하다", type: "Kanji" },
+    { id: 104, term: "まず", reading: "まず", meaning: "우선", type: "Hiragana" },
+    { id: 105, term: "まずい", reading: "まずい", meaning: "맛이 없다", type: "Hiragana" },
+    { id: 106, term: "間違う", reading: "まちがう", meaning: "잘못되다, 틀리다", type: "Kanji" },
+    { id: 107, term: "間違える", reading: "まちがえる", meaning: "잘못하다", type: "Kanji" },
+    { id: 108, term: "全く", reading: "まったく", meaning: "전혀", type: "Kanji" },
+    { id: 109, term: "まとめる", reading: "まとめる", meaning: "정리하다, 한곳에 모으다", type: "Hiragana" },
+    { id: 110, term: "間に合う", reading: "まにあう", meaning: "시간에 대다(맞다)", type: "Kanji" },
+    { id: 111, term: "招く", reading: "まねく", meaning: "초대하다", type: "Kanji" },
+    { id: 112, term: "まぶしい", reading: "まぶしい", meaning: "눈부시다", type: "Hiragana" },
+    { id: 113, term: "まもなく", reading: "まもなく", meaning: "곧, 머지않아", type: "Hiragana" },
+    { id: 114, term: "やかましい", reading: "やかましい", meaning: "시끄럽다", type: "Hiragana" },
+    { id: 115, term: "火傷", reading: "やけど", meaning: "화상", type: "Kanji" },
+    { id: 116, term: "優しい", reading: "やさしい", meaning: "상냥하다", type: "Kanji" },
+    { id: 117, term: "易しい", reading: "やさしい", meaning: "쉽다", type: "Kanji" },
+    { id: 118, term: "家賃", reading: "やちん", meaning: "집세", type: "Kanji" },
+    { id: 119, term: "やってくる", reading: "やってくる", meaning: "찾아오다", type: "Hiragana" },
+    { id: 120, term: "やっと", reading: "やっと", meaning: "겨우, 가까스로", type: "Hiragana" },
+    { id: 121, term: "やはり", reading: "やはり", meaning: "역시", type: "Hiragana" },
+    { id: 122, term: "破る", reading: "やぶる", meaning: "깨다, 어기다", type: "Kanji" },
+    { id: 123, term: "やり直す", reading: "やりなおす", meaning: "(처음부터) 다시하다", type: "Kanji" },
+    { id: 124, term: "柔らかい", reading: "やわらかい", meaning: "부드럽다, 유연하다", type: "Kanji" },
+    { id: 125, term: "湯", reading: "ゆ", meaning: "뜨거운 물", type: "Kanji" },
+    { id: 126, term: "優勝", reading: "ゆうしょう", meaning: "우승", type: "Kanji" },
+    { id: 127, term: "ユーモア", reading: "ユーモア", meaning: "유머", type: "Katakana" },
+    { id: 128, term: "行き先", reading: "ゆきさき / いきさき", meaning: "행선지", type: "Kanji" },
+    { id: 129, term: "輸出", reading: "ゆしゅつ", meaning: "수출", type: "Kanji" },
+    { id: 130, term: "輸入", reading: "ゆにゅう", meaning: "수입", type: "Kanji" },
+    { id: 131, term: "豊か", reading: "ゆたか", meaning: "풍부함", type: "Kanji" },
+    { id: 132, term: "緩い", reading: "ゆるい", meaning: "느슨하다, 헐렁하다", type: "Kanji" },
+    { id: 133, term: "酔う", reading: "よう", meaning: "술 취하다, 멀미하다", type: "Kanji" },
+    { id: 134, term: "ラッシュアワー", reading: "ラッシュアワー", meaning: "러시아워", type: "Katakana" },
+    { id: 135, term: "リサイクル", reading: "リサイクル", meaning: "재활용", type: "Katakana" },
+    { id: 136, term: "流行", reading: "りゅうこう", meaning: "유행", type: "Kanji" },
+    { id: 137, term: "利用", reading: "りよう", meaning: "이용", type: "Kanji" },
+    { id: 138, term: "両替", reading: "りょうがえ", meaning: "환전", type: "Kanji" },
+    { id: 139, term: "留守", reading: "るす", meaning: "부재중", type: "Kanji" },
+    { id: 140, term: "例", reading: "れい", meaning: "예(를 들어)", type: "Kanji" },
+    { id: 141, term: "礼儀正しい", reading: "れいぎただしい", meaning: "예의 바르다", type: "Kanji" },
+    { id: 142, term: "冷房", reading: "れいぼう", meaning: "냉방", type: "Kanji" },
+    { id: 143, term: "歴史", reading: "れきし", meaning: "역사", type: "Kanji" },
+    { id: 144, term: "レシート", reading: "レシート", meaning: "영수증", type: "Katakana" },
+    { id: 145, term: "わいわい", reading: "わいわい", meaning: "왁자지껄, 와글와글", type: "Hiragana" },
+    { id: 146, term: "わがまま", reading: "わがまま", meaning: "제멋대로, 굼", type: "Hiragana" },
+    { id: 147, term: "別れる", reading: "わかれる", meaning: "헤어지다, 이별하다", type: "Kanji" },
+    { id: 148, term: "分かれる", reading: "わかれる", meaning: "갈라지다, 나뉘다", type: "Kanji" },
+    { id: 149, term: "わくわく", reading: "わくわく", meaning: "두근두근", type: "Hiragana" },
+    { id: 150, term: "わけ", reading: "わけ", meaning: "까닭, 사정, 이유", type: "Hiragana" },
+    { id: 151, term: "わざわざ", reading: "わざわざ", meaning: "일부러", type: "Hiragana" },
+    { id: 152, term: "話題", reading: "わだい", meaning: "화제", type: "Kanji" },
+    { id: 153, term: "笑う", reading: "わらう", meaning: "웃다", type: "Kanji" },
+    { id: 154, term: "割合", reading: "わりあい", meaning: "비율", type: "Kanji" },
+    { id: 155, term: "相変わらず", reading: "あいかわらず", meaning: "변함없이", type: "Kanji" },
+    { id: 156, term: "愛情", reading: "あいじょう", meaning: "애정", type: "Kanji" },
+    { id: 157, term: "空き缶", reading: "あきかん", meaning: "빈 깡통", type: "Kanji" },
+    { id: 158, term: "明け方", reading: "あけがた", meaning: "새벽", type: "Kanji" },
+    { id: 159, term: "味わう", reading: "あじわう", meaning: "맛보다", type: "Kanji" },
+    { id: 160, term: "預かる", reading: "あずかる", meaning: "맡다", type: "Kanji" },
+    { id: 161, term: "当たり前", reading: "あたりまえ", meaning: "당연함", type: "Kanji" },
+    { id: 162, term: "悪化", reading: "あっか", meaning: "악화", type: "Kanji" },
+    { id: 163, term: "扱う", reading: "あつかう", meaning: "다루다, 취급하다", type: "Kanji" },
+    { id: 164, term: "あっという間に", reading: "あっというまに", meaning: "눈 깜짝할 사이에", type: "Kanji" },
+    { id: 165, term: "あて先", reading: "あてさき", meaning: "수신인", type: "Kanji" },
+    { id: 166, term: "穴", reading: "あな", meaning: "구멍", type: "Kanji" },
+    { id: 167, term: "嵐", reading: "あらし", meaning: "폭풍우", type: "Kanji" },
+    { id: 168, term: "争う", reading: "あらそう", meaning: "싸우다, 경쟁하다", type: "Kanji" },
+    { id: 169, term: "会員", reading: "かいいん", meaning: "회원", type: "Kanji" },
+    { id: 170, term: "外見", reading: "がいけん", meaning: "외모, 겉모습", type: "Kanji" },
+    { id: 171, term: "開催", reading: "かいさい", meaning: "개최", type: "Kanji" },
+    { id: 172, term: "解消", reading: "かいしょう", meaning: "해소", type: "Kanji" },
+    { id: 173, term: "開店", reading: "かいてん", meaning: "개점", type: "Kanji" },
+    { id: 174, term: "回答", reading: "かいとう", meaning: "회답", type: "Kanji" },
+    { id: 175, term: "回復", reading: "かいふく", meaning: "회복", type: "Kanji" },
+    { id: 176, term: "かえって", reading: "かえって", meaning: "오히려, 반대로", type: "Hiragana" },
+    { id: 177, term: "変える", reading: "かえる", meaning: "바꾸다", type: "Kanji" },
+    { id: 178, term: "鏡", reading: "かがみ", meaning: "거울", type: "Kanji" },
+    { id: 179, term: "係員", reading: "かかりいん", meaning: "담당자, 관계자", type: "Kanji" },
+    { id: 180, term: "書留", reading: "かきとめ", meaning: "등기", type: "Kanji" },
+    { id: 181, term: "限る", reading: "かぎる", meaning: "한정하다", type: "Kanji" },
+    { id: 182, term: "学食", reading: "がくしょく", meaning: "학생식당", type: "Kanji" },
+    { id: 183, term: "最悪", reading: "さいあく", meaning: "최악", type: "Kanji" },
+    { id: 184, term: "最終", reading: "さいしゅう", meaning: "최종", type: "Kanji" },
+    { id: 185, term: "先ほど", reading: "さきほど", meaning: "아까, 조금 전", type: "Kanji" },
+    { id: 186, term: "撮影", reading: "さつえい", meaning: "촬영", type: "Kanji" },
+    { id: 187, term: "指す", reading: "さす", meaning: "가리키다", type: "Kanji" },
+    { id: 188, term: "刺す", reading: "さす", meaning: "찌르다", type: "Kanji" },
+    { id: 189, term: "賛成", reading: "さんせい", meaning: "찬성", type: "Kanji" },
+    { id: 190, term: "サンプル", reading: "サンプル", meaning: "샘플", type: "Katakana" },
+    { id: 191, term: "資格", reading: "しかく", meaning: "자격", type: "Kanji" },
+    { id: 192, term: "時間割", reading: "じかんわり", meaning: "수업 시간표", type: "Kanji" },
+    { id: 193, term: "時期", reading: "じき", meaning: "시기", type: "Kanji" },
+    { id: 194, term: "資源", reading: "しげん", meaning: "자원", type: "Kanji" },
+    { id: 195, term: "思考", reading: "しこう", meaning: "사고(생각)", type: "Kanji" },
+    { id: 196, term: "時刻表", reading: "じこくひょう", meaning: "시각표", type: "Kanji" },
+    { id: 197, term: "体育館", reading: "たいいくかん", meaning: "체육관", type: "Kanji" },
+    { id: 198, term: "体温", reading: "たいおん", meaning: "체온", type: "Kanji" },
+    { id: 199, term: "体験", reading: "たいけん", meaning: "체험", type: "Kanji" },
+    { id: 200, term: "大事", reading: "だいじ", meaning: "소중함", type: "Kanji" },
+    { id: 201, term: "たいして", reading: "たいして", meaning: "그다지, 별로", type: "Hiragana" },
+    { id: 202, term: "対象", reading: "たいしょう", meaning: "대상", type: "Kanji" },
+    { id: 203, term: "態度", reading: "たいど", meaning: "태도", type: "Kanji" },
+    { id: 204, term: "だが", reading: "だが", meaning: "그러나, 그렇지만", type: "Hiragana" },
+    { id: 205, term: "抱く", reading: "だく", meaning: "안다", type: "Kanji" },
+    { id: 206, term: "宅配", reading: "たくはい", meaning: "택배", type: "Kanji" },
+    { id: 207, term: "出し合う", reading: "だしあう", meaning: "각출하다", type: "Kanji" },
+    { id: 208, term: "足し算", reading: "たしざん", meaning: "덧셈", type: "Kanji" },
+    { id: 209, term: "助かる", reading: "たすかる", meaning: "살아나다, 도움되다", type: "Kanji" },
+    { id: 210, term: "助ける", reading: "たすける", meaning: "살리다, 구조하다, 돕다", type: "Kanji" },
+    { id: 211, term: "尋ねる", reading: "たずねる", meaning: "묻다", type: "Kanji" },
+    { id: 212, term: "ただ", reading: "ただ", meaning: "공짜", type: "Hiragana" },
+    { id: 213, term: "ただし", reading: "ただし", meaning: "단, 다만", type: "Hiragana" },
+    { id: 214, term: "正しい", reading: "ただしい", meaning: "바르다, 맞다", type: "Kanji" },
+    { id: 215, term: "立場", reading: "たちば", meaning: "입장", type: "Kanji" },
+    { id: 216, term: "建つ", reading: "たつ", meaning: "세워지다", type: "Kanji" },
+    { id: 217, term: "発つ", reading: "たつ", meaning: "출발하다, 떠나다", type: "Kanji" },
+    { id: 218, term: "種", reading: "たね", meaning: "씨, 종자", type: "Kanji" },
+    { id: 219, term: "なお", reading: "なお", meaning: "오히려, 한층, 더욱", type: "Hiragana" },
+    { id: 220, term: "直る", reading: "なおる", meaning: "고쳐지다, 낫다", type: "Kanji" },
+    { id: 221, term: "流す", reading: "ながす", meaning: "흘리다", type: "Kanji" },
+    { id: 222, term: "無くす", reading: "なくす", meaning: "없애다, 잃다", type: "Kanji" },
+    { id: 223, term: "並木", reading: "なみき", meaning: "가로수", type: "Kanji" },
+    { id: 224, term: "なるほど", reading: "なるほど", meaning: "정말, 과연", type: "Hiragana" },
+    { id: 225, term: "なんでも", reading: "なんでも", meaning: "무엇이든지", type: "Hiragana" },
+    { id: 226, term: "何と", reading: "なんと", meaning: "참, 얼마나, 대단히", type: "Kanji" },
+    { id: 227, term: "何とか", reading: "なんとか", meaning: "어떻게든, 그럭저럭, 간신히", type: "Kanji" },
+    { id: 228, term: "苦手", reading: "にがて", meaning: "서투름", type: "Kanji" },
+    { id: 229, term: "日時", reading: "にちじ", meaning: "일시", type: "Kanji" },
+    { id: 230, term: "日記", reading: "にっき", meaning: "일기", type: "Kanji" },
+    { id: 231, term: "日数", reading: "にっすう", meaning: "일수, 날짜", type: "Kanji" },
+    { id: 232, term: "煮る", reading: "にる", meaning: "삶다, 끓이다, 찌다", type: "Kanji" },
+    { id: 233, term: "抜く", reading: "ぬく", meaning: "빼다, 거르다", type: "Kanji" },
+    { id: 234, term: "眠い", reading: "ねむい", meaning: "졸리다", type: "Kanji" },
+    { id: 235, term: "残る", reading: "のこる", meaning: "남다", type: "Kanji" },
+    { id: 236, term: "乗せる", reading: "のせる", meaning: "태우다", type: "Kanji" },
+    { id: 237, term: "延す", reading: "のばす", meaning: "연기하다, 연장시키다", type: "Kanji" },
+    { id: 238, term: "伸びる", reading: "のびる", meaning: "늘다, (키) 자라다", type: "Kanji" },
+    { id: 239, term: "のんびり", reading: "のんびり", meaning: "한가로이, 유유히", type: "Hiragana" },
+    { id: 240, term: "葉", reading: "は", meaning: "잎", type: "Kanji" },
+    { id: 241, term: "配慮", reading: "はいりょ", meaning: "배려", type: "Kanji" },
+    { id: 242, term: "吐き気", reading: "はきけ", meaning: "구역질", type: "Kanji" },
+    { id: 243, term: "掃く", reading: "はく", meaning: "쓸다", type: "Kanji" },
+    { id: 244, term: "発売", reading: "はつばい", meaning: "발매", type: "Kanji" },
+    { id: 245, term: "話し合う", reading: "はなしあう", meaning: "서로 이야기하다", type: "Kanji" },
+    { id: 246, term: "花束", reading: "はなたば", meaning: "꽃다발", type: "Kanji" },
+    { id: 247, term: "流行る", reading: "はやる", meaning: "유행하다", type: "Kanji" },
+    { id: 248, term: "針", reading: "はり", meaning: "바늘", type: "Kanji" },
+    { id: 249, term: "半額", reading: "はんがく", meaning: "반액", type: "Kanji" },
+    { id: 250, term: "判断", reading: "はんだん", meaning: "판단", type: "Kanji" },
+    { id: 251, term: "犯人", reading: "はんにん", meaning: "범인", type: "Kanji" },
+    { id: 252, term: "やがて", reading: "やがて", meaning: "이윽고", type: "Hiragana" },
+    { id: 253, term: "役者", reading: "やくしゃ", meaning: "배우", type: "Kanji" },
+    { id: 254, term: "役割", reading: "やくわり", meaning: "역할", type: "Kanji" },
+    { id: 255, term: "屋根", reading: "やね", meaning: "지붕", type: "Kanji" },
+    { id: 256, term: "辞める", reading: "やめる", meaning: "그만두다", type: "Kanji" },
+    { id: 257, term: "やや", reading: "やや", meaning: "조금, 약간", type: "Hiragana" },
+    { id: 258, term: "やる気", reading: "やるき", meaning: "할 마음, 하고 싶은 기분", type: "Kanji" },
+    { id: 259, term: "床", reading: "ゆか", meaning: "바닥", type: "Kanji" },
+    { id: 260, term: "愉快", reading: "ゆかい", meaning: "유쾌함", type: "Kanji" },
+    { id: 261, term: "譲る", reading: "ゆずる", meaning: "양보하다", type: "Kanji" },
+    { id: 262, term: "ユニーク", reading: "ユニーク", meaning: "유니크, 독특함", type: "Katakana" },
+    { id: 263, term: "指輪", reading: "ゆびわ", meaning: "반지", type: "Kanji" },
+    { id: 264, term: "用意", reading: "ようい", meaning: "준비", type: "Kanji" },
+    { id: 265, term: "予算", reading: "よさん", meaning: "예산", type: "Kanji" },
+    { id: 266, term: "世の中", reading: "よのなか", meaning: "세상, 시대", type: "Kanji" },
+    { id: 267, term: "寮", reading: "りょう", meaning: "기숙사", type: "Kanji" },
+    { id: 268, term: "料金", reading: "りょうきん", meaning: "요금", type: "Kanji" },
+    { id: 269, term: "領収書", reading: "りょうしゅうしょ", meaning: "영수증", type: "Kanji" },
+    { id: 270, term: "ルール", reading: "ルール", meaning: "룰, 규칙", type: "Katakana" },
+    { id: 271, term: "レジ袋", reading: "レジぶくろ", meaning: "비닐봉투", type: "Kanji" },
+    { id: 272, term: "レンタル", reading: "レンタル", meaning: "렌탈, 대여", type: "Katakana" },
+    { id: 273, term: "廊下", reading: "ろうか", meaning: "복도", type: "Kanji" },
+    { id: 274, term: "ロビー", reading: "ロビー", meaning: "로비", type: "Katakana" },
+    { id: 275, term: "和室", reading: "わしつ", meaning: "일본식 방", type: "Kanji" },
+    { id: 276, term: "我々", reading: "われわれ", meaning: "우리", type: "Kanji" },
+    { id: 277, term: "割勘", reading: "わりかん", meaning: "각자 부담, 더치페이", type: "Kanji" },
+    { id: 278, term: "割り込む", reading: "わりこむ", meaning: "끼어들다", type: "Kanji" },
+    { id: 279, term: "割り算", reading: "わりざん", meaning: "나눗셈", type: "Kanji" },
+    { id: 280, term: "空ける", reading: "あける", meaning: "비우다", type: "Kanji" },
+    { id: 281, term: "開ける", reading: "あける", meaning: "열다", type: "Kanji" },
+    { id: 282, term: "あさって", reading: "あさって", meaning: "모레", type: "Hiragana" },
+    { id: 283, term: "集まる", reading: "あつまる", meaning: "모이다", type: "Kanji" },
+    { id: 284, term: "集める", reading: "あつめる", meaning: "모으다", type: "Kanji" },
+    { id: 285, term: "アニメ", reading: "アニメ", meaning: "애니메이션", type: "Katakana" },
+    { id: 286, term: "油", reading: "あぶら", meaning: "기름", type: "Kanji" },
+    { id: 287, term: "あふれる", reading: "あふれる", meaning: "넘치다", type: "Hiragana" },
+    { id: 288, term: "甘やかす", reading: "あまやかす", meaning: "응석 부리게 하다", type: "Kanji" },
+    { id: 289, term: "あまりに", reading: "あまりに", meaning: "너무나, 지나치게", type: "Hiragana" },
+    { id: 290, term: "余る", reading: "あまる", meaning: "남다", type: "Kanji" },
+    { id: 291, term: "編む", reading: "あむ", meaning: "짜다", type: "Kanji" },
+    { id: 292, term: "怪しい", reading: "あやしい", meaning: "수상하다", type: "Kanji" },
+    { id: 293, term: "改めて", reading: "あらためて", meaning: "다시, 새삼스럽게", type: "Kanji" },
+    { id: 294, term: "表す", reading: "あらわす", meaning: "나타내다, 표현하다", type: "Kanji" },
+    { id: 295, term: "合わせる", reading: "あわせる", meaning: "합치다, 모으다", type: "Kanji" },
+    { id: 296, term: "あわただしい", reading: "あわただしい", meaning: "어수선하다, 분주하다", type: "Hiragana" },
+    { id: 297, term: "言い返す", reading: "いいかえす", meaning: "말대답하다", type: "Kanji" },
+    { id: 298, term: "重ねる", reading: "かさねる", meaning: "겹치다, 쌓아 올리다", type: "Kanji" },
+    { id: 299, term: "飾る", reading: "かざる", meaning: "꾸미다, 장식하다", type: "Kanji" },
+    { id: 300, term: "形", reading: "かたち", meaning: "모양", type: "Kanji" },
+    { id: 301, term: "片付ける", reading: "かたづける", meaning: "정리하다, 치우다", type: "Kanji" },
+    { id: 302, term: "傾く", reading: "かたむく", meaning: "기울다, 쏠리다", type: "Kanji" },
+    { id: 303, term: "昨夜", reading: "さくや", meaning: "어젯밤", type: "Kanji" },
+    { id: 304, term: "叫ぶ", reading: "さけぶ", meaning: "외치다", type: "Kanji" },
+    { id: 305, term: "支える", reading: "ささえる", meaning: "버티다, 유지하다, 지탱하다", type: "Kanji" },
+    { id: 306, term: "さっと", reading: "さっと", meaning: "잽싸게, 휙, 훽", type: "Hiragana" },
+    { id: 307, term: "さっぱり", reading: "さっぱり", meaning: "상쾌한 모양, 산뜻한 모양", type: "Hiragana" },
+    { id: 308, term: "差別", reading: "さべつ", meaning: "차별", type: "Kanji" },
+    { id: 309, term: "覚める", reading: "さめる", meaning: "눈이 뜨이다, 깨다", type: "Kanji" },
+    { id: 310, term: "さらに", reading: "さらに", meaning: "더욱 더", type: "Hiragana" },
+    { id: 311, term: "さわがしい", reading: "さわがしい", meaning: "시끄럽다, 소란스럽다", type: "Hiragana" },
+    { id: 312, term: "騒ぐ", reading: "さわぐ", meaning: "떠들다", type: "Kanji" },
+    { id: 313, term: "触る", reading: "さわる", meaning: "만지다, 닿다", type: "Kanji" },
+    { id: 314, term: "参考", reading: "さんこう", meaning: "참고", type: "Kanji" },
+    { id: 315, term: "試合", reading: "しあい", meaning: "시합", type: "Kanji" },
+    { id: 316, term: "倒す", reading: "たおす", meaning: "넘어뜨리다", type: "Kanji" },
+    { id: 317, term: "高さ", reading: "たかさ", meaning: "높이", type: "Kanji" },
+    { id: 318, term: "だから", reading: "だから", meaning: "그러므로, 그러니깐", type: "Hiragana" },
+    { id: 319, term: "確かに", reading: "たしかに", meaning: "분명히", type: "Kanji" },
+    { id: 320, term: "確かめる", reading: "たしかめる", meaning: "분명히 하다, 확인하다", type: "Kanji" },
+    { id: 321, term: "足す", reading: "たす", meaning: "더하다, 채우다, 보태다", type: "Kanji" },
+    { id: 322, term: "訪ねる", reading: "たずねる", meaning: "방문하다, 찾다", type: "Kanji" },
+    { id: 323, term: "畳む", reading: "たたむ", meaning: "(옷) 개다", type: "Kanji" },
+    { id: 324, term: "経つ", reading: "たつ", meaning: "(시간) 흐르다, 경과하다", type: "Kanji" },
+    { id: 325, term: "達する", reading: "たっする", meaning: "도달하다, 이르다", type: "Kanji" },
+    { id: 326, term: "たった", reading: "たった", meaning: "겨우, 단지", type: "Hiragana" },
+    { id: 327, term: "だって", reading: "だって", meaning: "그래도, 하지만", type: "Hiragana" },
+    { id: 328, term: "たっぷり", reading: "たっぷり", meaning: "듬뿍, 많이", type: "Hiragana" },
+    { id: 329, term: "似る", reading: "にる", meaning: "닮다", type: "Kanji" },
+    { id: 330, term: "盗む", reading: "ぬすむ", meaning: "훔치다", type: "Kanji" },
+    { id: 331, term: "塗る", reading: "ぬる", meaning: "바르다, 칠하다", type: "Kanji" },
+    { id: 332, term: "ぬるい", reading: "ぬるい", meaning: "미지근하다", type: "Hiragana" },
+    { id: 333, term: "根", reading: "ね", meaning: "뿌리", type: "Kanji" },
+    { id: 334, term: "ねらう", reading: "ねらう", meaning: "노리다, 겨냥하다", type: "Hiragana" },
+    { id: 335, term: "年中", reading: "ねんじゅう", meaning: "일년내내, 언제나, 항상", type: "Kanji" },
+    { id: 336, term: "年齢", reading: "ねんれい", meaning: "연령, 나이", type: "Kanji" },
+    { id: 337, term: "のぞく", reading: "のぞく", meaning: "제거하다, 빼다, 제외하다", type: "Hiragana" },
+    { id: 338, term: "はっきり", reading: "はっきり", meaning: "분명히, 똑똑히, 뚜렷이", type: "Hiragana" },
+    { id: 339, term: "派手", reading: "はで", meaning: "화려함, 화사함", type: "Kanji" },
+    { id: 340, term: "話し合う", reading: "はなしあう", meaning: "의논, 상담", type: "Kanji" },
+    { id: 341, term: "話しかける", reading: "はなしかける", meaning: "말을 걸다", type: "Kanji" },
+    { id: 342, term: "離す", reading: "はなす", meaning: "떼다, 풀다", type: "Kanji" },
+    { id: 343, term: "林", reading: "はやし", meaning: "숲", type: "Kanji" },
+    { id: 344, term: "はらはら", reading: "はらはら", meaning: "조마조마", type: "Hiragana" },
+    { id: 345, term: "ばらばら", reading: "ばらばら", meaning: "따로따로, 흩어지는 모양", type: "Hiragana" },
+    { id: 346, term: "張り切る", reading: "はりきる", meaning: "힘이 넘치다", type: "Kanji" },
+    { id: 347, term: "貼る", reading: "はる", meaning: "붙이다", type: "Kanji" },
+    { id: 348, term: "犯罪", reading: "はんざい", meaning: "범죄", type: "Kanji" },
+    { id: 349, term: "守る", reading: "まもる", meaning: "지키다", type: "Kanji" },
+    { id: 350, term: "迷う", reading: "まよう", meaning: "헤매다", type: "Kanji" },
+    { id: 351, term: "丸い", reading: "まるい", meaning: "둥글다", type: "Kanji" },
+    { id: 352, term: "見送る", reading: "みおくる", meaning: "배웅하다, 전송하다", type: "Kanji" },
+    { id: 353, term: "見かけ", reading: "みかけ", meaning: "외관, 겉보기", type: "Kanji" },
+    { id: 354, term: "味方", reading: "みかた", meaning: "자기편, 편듦", type: "Kanji" },
+    { id: 355, term: "暖かい", reading: "あたたかい", meaning: "(기온) 따뜻하다", type: "Kanji" },
+    { id: 356, term: "温かい", reading: "あたたかい", meaning: "(물체, 마음) 따뜻하다", type: "Kanji" },
+    { id: 357, term: "温める", reading: "あたためる", meaning: "데우다, 따뜻하게 하다", type: "Kanji" },
+    { id: 358, term: "辺り", reading: "あたり", meaning: "근처, 주변", type: "Kanji" },
+    { id: 359, term: "当たる", reading: "あたる", meaning: "맞다, 뽑히다", type: "Kanji" },
+            ]
+        };
+
+        const TIME_LIMIT = 30; // 문제당 제한시간 30초
+
+        let studentInfo = { name: "", grade: "", classNum: "", number: "" };
+        let currentSectionIndex = 0;
+        let currentSectionWords = [];
+        let testQueue = [];
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let timerInterval = null;
+        let countdownInterval = null;
+        let timeLeft = TIME_LIMIT;
+        let wrongAnswers = [];
+        let testStartTime = "";
+
+        function showView(viewId) {
+            const views = ['view-login', 'view-sections', 'view-study', 'view-countdown', 'view-test', 'view-result'];
+            views.forEach(id => document.getElementById(id).classList.add('hidden-view'));
+            document.getElementById(viewId).classList.remove('hidden-view');
+
+            const badge = document.getElementById('top-student-badge');
+            if (viewId === 'view-login') {
+                badge.classList.add('hidden-view');
+            } else {
+                badge.classList.remove('hidden-view');
+            }
+        }
+
+        function resetToLogin() {
+            clearInterval(timerInterval);
+            clearInterval(countdownInterval);
+            showView('view-login');
+        }
+
+        async function goToSections() {
+            const name = document.getElementById('student-name').value.trim();
+            const grade = document.getElementById('student-grade').value;
+            const classNum = document.getElementById('student-class').value;
+            const number = document.getElementById('student-number').value.trim();
+
+            if (!name || !grade || !classNum || !number) {
+                alert("이름, 학년, 반, 번호를 모두 입력해주세요.");
+                return;
+            }
+
+            // ▼ 구글 시트(words)에서 최신 단어 불러오기 ▼
+            try {
+                const res = await fetch(GOOGLE_SCRIPT_URL + "?action=getWords");
+                const serverWords = await res.json();
+                if (serverWords[grade] && serverWords[grade].length > 0) {
+                    dataSource[grade] = serverWords[grade];
+                }
+            } catch (e) {
+                console.log("기본 단어 데이터를 사용합니다.");
+            }
+
+            studentInfo = { name, grade, classNum, number };
+            document.getElementById('badge-text').innerText = `${name} (${grade}학년 ${classNum}반 ${number}번)`;
+
+            renderSections(grade);
+            showView('view-sections');
+        }
+
+
+        function goToSections() {
+            const name = document.getElementById('student-name').value.trim();
+            const grade = document.getElementById('student-grade').value;
+            const classNum = document.getElementById('student-class').value;
+            const number = document.getElementById('student-number').value.trim();
+
+            if (!name || !grade || !classNum || !number) {
+                alert("이름, 학년, 반, 번호를 모두 입력해주세요.");
+                return;
+            }
+
+            studentInfo = { name, grade, classNum, number };
+            document.getElementById('badge-text').innerText = `${name} (${grade}학년 ${classNum}반 ${number}번)`;
+
+            renderSections(grade);
+            showView('view-sections');
+        }
+
+        function renderSections(grade) {
+            const words = dataSource[grade] || [];
+            const chunkSize = grade === "2" ? 15 : 18;
+            const totalSections = Math.ceil(words.length / chunkSize);
+            const list = document.getElementById('section-list');
+            list.innerHTML = "";
+
+            for (let i = 0; i < totalSections; i++) {
+                const startNum = i * chunkSize + 1;
+                const endNum = Math.min((i + 1) * chunkSize, words.length);
+                const count = endNum - startNum + 1;
+
+                const card = document.createElement('button');
+                card.type = "button";
+                card.className = "section-card";
+                card.innerHTML = `
+                    <div class="section-title">[${grade}학년] - 차시 ${i + 1}</div>
+                    <div class="section-desc">(단어 ${startNum}~${endNum}번, 총 ${count}개)</div>
+                `;
+                card.onclick = () => openStudySection(i + 1, words.slice(i * chunkSize, (i + 1) * chunkSize));
+                list.appendChild(card);
+            }
+        }
+
+        function speakJapanese(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ja-JP';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function openStudySection(sectionNum, words) {
+            currentSectionIndex = sectionNum;
+            currentSectionWords = words;
+
+            document.getElementById('study-total-count').innerText = words.length;
+
+            const container = document.getElementById('word-list-container');
+            container.innerHTML = "";
+
+            words.forEach(w => {
+                const row = document.createElement('div');
+                row.className = "word-row";
+                row.innerHTML = `
+                    <div class="word-text">${w.term} (${w.reading}) - ${w.meaning}</div>
+                    <button type="button" onclick="speakJapanese('${w.reading.split('/')[0].trim()}')" title="발음 듣기" class="btn-sound">🔊</button>
+                `;
+                container.appendChild(row);
+            });
+
+            showView('view-study');
+        }
+
+        function startCountdown() {
+            showView('view-countdown');
+            let count = 3;
+            const numEl = document.getElementById('countdown-number');
+            numEl.innerText = count;
+
+            clearInterval(countdownInterval);
+            countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    numEl.innerText = count;
+                } else {
+                    clearInterval(countdownInterval);
+                    startTest();
+                }
+            }, 800);
+        }
+
+        function startTest() {
+            testStartTime = new Date().toLocaleString('ko-KR');
+            testQueue = [...currentSectionWords].sort(() => Math.random() - 0.5);
+            currentQuestionIdx = 0;
+            score = 0;
+            wrongAnswers = [];
+
+            showView('view-test');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            clearInterval(timerInterval);
+
+            if (currentQuestionIdx >= testQueue.length) {
+                finishTest();
+                return;
+            }
+
+            const q = testQueue[currentQuestionIdx];
+            document.getElementById('test-progress').innerText = `(${currentQuestionIdx + 1} / ${testQueue.length})`;
+            document.getElementById('test-word-term').innerText = q.term;
+
+            const readingInput = document.getElementById('input-reading');
+            const meaningInput = document.getElementById('input-meaning');
+            readingInput.value = "";
+            meaningInput.value = "";
+            readingInput.focus();
+
+            timeLeft = TIME_LIMIT;
+            document.getElementById('timer-display').innerText = timeLeft;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-display').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    submitAnswer(true);
+                }
+            }, 1000);
+        }
+
+        function submitAnswer(isTimeout = false) {
+            clearInterval(timerInterval);
+            const q = testQueue[currentQuestionIdx];
+            const userReading = document.getElementById('input-reading').value.trim().replace(/\s+/g, '');
+            const userMeaning = document.getElementById('input-meaning').value.trim().replace(/\s+/g, '');
+
+            const validReadings = q.reading.split('/').map(s => s.trim().replace(/\s+/g, ''));
+            const validMeanings = q.meaning.split(/[,/]/).map(s => s.replace(/\(.*?\)/g, '').trim().replace(/\s+/g, ''));
+
+            const isReadingCorrect = validReadings.includes(userReading);
+            const isMeaningCorrect = userMeaning.length > 0 && validMeanings.some(m => m === userMeaning || (m.includes(userMeaning) && userMeaning.length >= 2));
+
+            if (!isTimeout && isReadingCorrect && isMeaningCorrect) {
+                score++;
+            } else {
+                wrongAnswers.push({
+                    term: q.term,
+                    correctReading: q.reading,
+                    correctMeaning: q.meaning,
+                    userInput: isTimeout ? "시간 초과" : `${userReading || "미입력"} / ${userMeaning || "미입력"}`
+                });
+            }
+
+            currentQuestionIdx++;
+            loadQuestion();
+        }
+
+        function finishTest() {
+            const total = testQueue.length;
+            const finalScore = Math.round((score / total) * 100);
+            const now = new Date().toLocaleString('ko-KR');
+
+            document.getElementById('res-section').innerText = `[${studentInfo.grade}학년] - 차시 ${currentSectionIndex}`;
+            document.getElementById('res-name').innerText = studentInfo.name;
+            document.getElementById('res-id').innerText = `${studentInfo.grade}학년 ${studentInfo.classNum}반 ${studentInfo.number}번`;
+            document.getElementById('res-score').innerText = `${finalScore}점 / 100점`;
+            document.getElementById('res-start-time').innerText = testStartTime;
+            document.getElementById('res-end-time').innerText = now;
+
+            const wrongBox = document.getElementById('wrong-answers-box');
+            const wrongList = document.getElementById('wrong-list');
+            wrongList.innerHTML = "";
+
+            if (wrongAnswers.length > 0) {
+                wrongBox.classList.remove('hidden-view');
+                wrongAnswers.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = "wrong-item";
+                    div.innerHTML = `<strong>${item.term}</strong> → 정답: <span style="color:#4338ca; font-weight:700;">${item.correctReading} (${item.correctMeaning})</span> / 입력: <span style="color:#e11d48;">${item.userInput}</span>`;
+                    wrongList.appendChild(div);
+                });
+            } else {
+                wrongBox.classList.add('hidden-view');
+            }
+
+            showView('view-result');
+            showView('view-result');
+
+            // ▼ 구글 스프레드시트로 점수 자동 전송 ▼
+            const payload = {
+                grade: studentInfo.grade,
+                classNum: studentInfo.classNum,
+                number: studentInfo.number,
+                name: studentInfo.name,
+                section: `[${studentInfo.grade}학년] 차시 ${currentSectionIndex}`,
+                score: finalScore,
+                startTime: testStartTime,
+                wrongList: wrongAnswers.map(w => `${w.term}(${w.userInput})`).join(", ") || "없음"
+            };
+
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            }).then(() => {
+                alert("점수가 선생님께 성공적으로 전송되었습니다!");
+            }).catch(err => {
+                alert("점수 전송 중 오류가 발생했습니다. 선생님께 화면을 보여주세요.");
+            });
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('view-test').classList.contains('hidden-view')) {
+                submitAnswer();
+            }
+        });
+    </script>
+</body>
+</html>
