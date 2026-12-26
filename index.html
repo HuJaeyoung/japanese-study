@@ -250,6 +250,68 @@
             color: #2e2382;
             margin-bottom: 12px;
         }
+        .test-banner-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .test-banner-actions button {
+            max-width: 100%;
+        }
+        /* 연습용 테스트 버튼 (교사 미전송) */
+        .btn-pill-practice {
+            background-color: #ffffff;
+            color: #92400e;
+            border: 2px dashed #d97706;
+            border-radius: 9999px;
+            padding: 12px 28px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .btn-pill-practice:hover {
+            background-color: #fef3c7;
+        }
+        /* 연습 모드 배지 */
+        .practice-badge-wrap {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .practice-badge {
+            display: inline-block;
+            background-color: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+            border-radius: 9999px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        /* 연습 모드 결과 안내 */
+        .practice-notice {
+            background-color: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .btn-retry-practice {
+            background-color: #ffffff;
+            color: #4338ca;
+            border: 2px solid #4338ca;
+            margin-bottom: 10px;
+        }
+        .btn-retry-practice:hover {
+            background-color: #e0e7ff;
+        }
         /* 테스트 및 카운트다운 */
         .test-topbar {
             display: flex;
@@ -402,12 +464,18 @@
 
             <div class="test-banner">
                 <p>모든 단어를 학습했으면, 테스트를 시작하세요!</p>
-                <button type="button" onclick="startCountdown()" class="btn-pill-indigo">테스트 시작 (단어를 보고, 뜻과 발음 맞추기)</button>
+                <div class="test-banner-actions">
+                    <button type="button" onclick="startCountdown(false)" class="btn-pill-indigo">테스트 시작 (교사 제출용)</button>
+                    <button type="button" onclick="startCountdown(true)" class="btn-pill-practice">연습용 테스트 (교사 미전송)</button>
+                </div>
             </div>
         </div>
 
         <!-- 4-1. 카운트다운 화면 (제한시간 30초) -->
         <div id="view-countdown" class="hidden-view">
+            <div id="countdown-practice-badge" class="practice-badge-wrap hidden-view">
+                <span class="practice-badge">연습 모드 · 미전송</span>
+            </div>
             <div class="test-topbar">
                 <span style="width: 80px;"></span>
                 <span class="timer-text">시간: 30초</span>
@@ -420,6 +488,9 @@
 
         <!-- 4-2. 테스트 진행 화면 (제한시간 30초) -->
         <div id="view-test" class="hidden-view">
+            <div id="test-practice-badge" class="practice-badge-wrap hidden-view">
+                <span class="practice-badge">연습 모드 · 미전송</span>
+            </div>
             <div class="test-topbar">
                 <span style="width: 80px;"></span>
                 <span class="timer-text">시간: <span id="timer-display">30</span>초</span>
@@ -443,6 +514,8 @@
         <div id="view-result" class="hidden-view">
             <h1 class="main-title" style="font-size: 24px; margin-bottom: 22px;">테스트 결과</h1>
 
+            <div id="result-practice-notice" class="practice-notice hidden-view">연습 모드 결과 — 선생님께 전송되지 않았어요</div>
+
             <div class="result-box">
                 <p>선택 섹션: <span id="res-section" style="color: #4338ca;"></span></p>
                 <p>학생: <span id="res-name"></span></p>
@@ -457,6 +530,7 @@
                 <div id="wrong-list" class="scroll-box" style="max-height: 140px;"></div>
             </div>
 
+            <button type="button" id="btn-retry-practice" onclick="startCountdown(true)" class="btn-primary btn-retry-practice hidden-view">다시 연습하기</button>
             <button type="button" onclick="showView('view-sections')" class="btn-primary">섹션 선택으로 이동</button>
         </div>
 
@@ -1564,6 +1638,7 @@
         let timeLeft = TIME_LIMIT;
         let wrongAnswers = [];
         let testStartTime = "";
+        let isPracticeMode = false;
 
         function showView(viewId) {
             const views = ['view-login', 'view-sections', 'view-study', 'view-countdown', 'view-test', 'view-result'];
@@ -1688,7 +1763,21 @@
             showView('view-study');
         }
 
-        function startCountdown() {
+        function updatePracticeIndicators() {
+            ['countdown-practice-badge', 'test-practice-badge', 'result-practice-notice', 'btn-retry-practice'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (isPracticeMode) {
+                    el.classList.remove('hidden-view');
+                } else {
+                    el.classList.add('hidden-view');
+                }
+            });
+        }
+
+        function startCountdown(practice = false) {
+            isPracticeMode = Boolean(practice);
+            updatePracticeIndicators();
             showView('view-countdown');
             let count = 3;
             const numEl = document.getElementById('countdown-number');
@@ -1802,7 +1891,12 @@
             }
 
             showView('view-result');
-            showView('view-result');
+            updatePracticeIndicators();
+
+            // 연습 모드: 교사에게 전송하지 않고 여기서 종료
+            if (isPracticeMode === true) {
+                return;
+            }
 
             // ▼ 구글 스프레드시트로 점수 자동 전송 ▼
             const payload = {
