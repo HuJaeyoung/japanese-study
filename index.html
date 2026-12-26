@@ -363,6 +363,15 @@
         .btn-retry-practice:hover {
             background-color: #e0e7ff;
         }
+        .btn-back-to-study {
+            background-color: #eef2ff;
+            color: #3730a3;
+            border: 2px solid #c7d2fe;
+            margin-bottom: 10px;
+        }
+        .btn-back-to-study:hover {
+            background-color: #e0e7ff;
+        }
         /* 테스트 및 카운트다운 */
         .test-topbar {
             display: flex;
@@ -587,6 +596,7 @@
             </div>
 
             <button type="button" id="btn-retry-practice" onclick="startCountdown(true)" class="btn-primary btn-retry-practice hidden-view">다시 연습하기</button>
+            <button type="button" id="btn-back-to-study" onclick="showView('view-study')" class="btn-primary btn-back-to-study hidden-view">단어 학습 화면으로 돌아가기</button>
             <button type="button" onclick="showView('view-sections')" class="btn-primary">섹션 선택으로 이동</button>
         </div>
 
@@ -1821,7 +1831,7 @@
         }
 
         function updatePracticeIndicators() {
-            ['countdown-practice-badge', 'test-practice-badge', 'result-practice-notice', 'btn-retry-practice'].forEach(id => {
+            ['countdown-practice-badge', 'test-practice-badge', 'result-practice-notice', 'btn-retry-practice', 'btn-back-to-study'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
                 if (isPracticeMode) {
