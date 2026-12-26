@@ -138,6 +138,20 @@
     let allScores = [];
     let allWords = { "2": [], "3": [] };
 
+    // 구글 시트/Apps Script에서 내려오는 UTC ISO 시각(예: 2026-12-26T13:47:54.000Z)을
+    // 한국 시간(KST) 표시 형식(예: 2026. 12. 26. 오후 10:47:54)으로 변환한다.
+    // 이미 한국 형식으로 표시된 문자열, 빈 값, 해석할 수 없는 값은 그대로 둔다.
+    function formatKST(val) {
+        if (!val) return '';
+        const str = String(val).trim();
+        if (!str) return '';
+        const isISOLike = /^\d{4}-\d{2}-\d{2}T/.test(str) || /Z$/i.test(str);
+        if (!isISOLike) return str;
+        const d = new Date(str);
+        if (isNaN(d.getTime())) return str;
+        return d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+    }
+
     function checkAdminLogin() {
         const pw = document.getElementById('admin-pw').value;
         if (pw === ADMIN_PASSWORD) {
@@ -206,9 +220,9 @@
             if (row.score > max) max = row.score;
             tbody.innerHTML += `
                 <tr>
-                    <td>${row.submitTime}</td><td>${row.grade}학년</td><td>${row.classNum}반</td>
+                    <td>${formatKST(row.submitTime)}</td><td>${row.grade}학년</td><td>${row.classNum}반</td>
                     <td>${row.number}번</td><td><strong>${row.name}</strong></td><td>${row.section}</td>
-                    <td style="color:#4338ca; font-weight:bold;">${row.score}점</td><td>${row.startTime}</td>
+                    <td style="color:#4338ca; font-weight:bold;">${row.score}점</td><td>${formatKST(row.startTime)}</td>
                 </tr>`;
         });
 
@@ -223,7 +237,7 @@
         
         let csv = "\uFEFF제출시각,학년,반,번호,이름,선택섹션,최종점수,시작시각\n";
         filtered.forEach(r => {
-            csv += `"${r.submitTime}","${r.grade}","${r.classNum}","${r.number}","${r.name}","${r.section}","${r.score}","${r.startTime}"\n`;
+            csv += `"${formatKST(r.submitTime)}","${r.grade}","${r.classNum}","${r.number}","${r.name}","${r.section}","${r.score}","${formatKST(r.startTime)}"\n`;
         });
 
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
