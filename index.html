@@ -131,6 +131,57 @@
         .btn-pill-green:hover {
             background-color: #15803d;
         }
+        .btn-pill-green.btn-pill-next {
+            background-color: #4338ca;
+        }
+        .btn-pill-green.btn-pill-next:hover {
+            background-color: #3730a3;
+        }
+        /* 연습 모드 오답 피드백 */
+        .practice-feedback {
+            margin-top: 4px;
+            padding: 16px 18px;
+            background-color: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-left: 6px solid #f43f5e;
+            border-radius: 14px;
+            text-align: center;
+        }
+        .practice-feedback.is-timeout {
+            background-color: #fffbeb;
+            border-color: #fcd34d;
+            border-left-color: #d97706;
+        }
+        .practice-feedback-header {
+            font-size: 18px;
+            font-weight: 800;
+            color: #e11d48;
+            margin-bottom: 8px;
+        }
+        .practice-feedback.is-timeout .practice-feedback-header {
+            color: #b45309;
+        }
+        .practice-feedback-answer {
+            font-size: 17px;
+            font-weight: 800;
+            color: #4338ca;
+            line-height: 1.5;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
+        .practice-feedback-input {
+            margin-top: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #9f1239;
+            word-break: break-all;
+            overflow-wrap: anywhere;
+        }
+        .form-control:disabled {
+            background-color: #f8fafc;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
         /* 닫기 버튼 */
         .btn-close {
             position: absolute;
@@ -505,7 +556,12 @@
                 <input type="text" id="input-reading" placeholder="[히라가나/가타카나 발음]" autocomplete="off" class="form-control">
                 <input type="text" id="input-meaning" placeholder="[한글 뜻 (주요 단어만 입력해도 됩니다)]" autocomplete="off" class="form-control">
                 <div style="text-align: center; margin-top: 8px;">
-                    <button type="button" onclick="submitAnswer()" class="btn-pill-green">정답 확인 (Enter)</button>
+                    <button type="button" id="btn-submit-answer" onclick="submitAnswer()" class="btn-pill-green">정답 확인 (Enter)</button>
+                </div>
+                <div id="practice-feedback" class="practice-feedback hidden-view" role="status" aria-live="polite">
+                    <div id="practice-feedback-header" class="practice-feedback-header">오답이에요</div>
+                    <div id="practice-feedback-answer" class="practice-feedback-answer"></div>
+                    <div id="practice-feedback-input" class="practice-feedback-input"></div>
                 </div>
             </div>
         </div>
@@ -1639,6 +1695,7 @@
         let wrongAnswers = [];
         let testStartTime = "";
         let isPracticeMode = false;
+        let showingPracticeFeedback = false;
 
         function showView(viewId) {
             const views = ['view-login', 'view-sections', 'view-study', 'view-countdown', 'view-test', 'view-result'];
@@ -1801,13 +1858,39 @@
             currentQuestionIdx = 0;
             score = 0;
             wrongAnswers = [];
+            resetPracticeFeedback();
 
             showView('view-test');
             loadQuestion();
         }
 
+        function setSubmitButtonNextMode(isNext) {
+            const btn = document.getElementById('btn-submit-answer');
+            if (!btn) return;
+            btn.innerText = isNext ? '다음 문제 (Enter)' : '정답 확인 (Enter)';
+            btn.classList.toggle('btn-pill-next', isNext);
+        }
+
+        // 연습 모드 오답 피드백 상태를 초기 상태(숨김·입력 가능·정답 확인 버튼)로 되돌림
+        function resetPracticeFeedback() {
+            showingPracticeFeedback = false;
+            const box = document.getElementById('practice-feedback');
+            if (box) {
+                box.classList.add('hidden-view');
+                box.classList.remove('is-timeout');
+            }
+            const inputLine = document.getElementById('practice-feedback-input');
+            if (inputLine) inputLine.classList.remove('hidden-view');
+            const readingInput = document.getElementById('input-reading');
+            const meaningInput = document.getElementById('input-meaning');
+            if (readingInput) readingInput.disabled = false;
+            if (meaningInput) meaningInput.disabled = false;
+            setSubmitButtonNextMode(false);
+        }
+
         function loadQuestion() {
             clearInterval(timerInterval);
+            resetPracticeFeedback();
 
             if (currentQuestionIdx >= testQueue.length) {
                 finishTest();
@@ -1837,9 +1920,20 @@
 
         function submitAnswer(isTimeout = false) {
             clearInterval(timerInterval);
+
+            // 연습 모드에서 오답 피드백을 보고 있는 중이면 다음 문제로 진행
+            if (isPracticeMode && showingPracticeFeedback) {
+                resetPracticeFeedback();
+                currentQuestionIdx++;
+                loadQuestion();
+                return;
+            }
+
             const q = testQueue[currentQuestionIdx];
-            const userReading = document.getElementById('input-reading').value.trim().replace(/\s+/g, '');
-            const userMeaning = document.getElementById('input-meaning').value.trim().replace(/\s+/g, '');
+            const readingInput = document.getElementById('input-reading');
+            const meaningInput = document.getElementById('input-meaning');
+            const userReading = readingInput.value.trim().replace(/\s+/g, '');
+            const userMeaning = meaningInput.value.trim().replace(/\s+/g, '');
 
             const validReadings = q.reading.split('/').map(s => s.trim().replace(/\s+/g, ''));
             const validMeanings = q.meaning.split(/[,/]/).map(s => s.replace(/\(.*?\)/g, '').trim().replace(/\s+/g, ''));
@@ -1856,6 +1950,32 @@
                     correctMeaning: q.meaning,
                     userInput: isTimeout ? "시간 초과" : `${userReading || "미입력"} / ${userMeaning || "미입력"}`
                 });
+
+                // 연습 모드: 정답을 보여주고 학생이 다음 문제로 넘어갈 때까지 기다림
+                if (isPracticeMode === true) {
+                    showingPracticeFeedback = true;
+                    const fb = document.getElementById('practice-feedback');
+                    const header = document.getElementById('practice-feedback-header');
+                    const answer = document.getElementById('practice-feedback-answer');
+                    const inputLine = document.getElementById('practice-feedback-input');
+
+                    header.innerText = isTimeout ? '시간 초과!' : '오답이에요';
+                    fb.classList.toggle('is-timeout', isTimeout);
+                    answer.innerText = `정답: ${q.reading} (${q.meaning})`;
+                    if (isTimeout) {
+                        inputLine.innerText = "";
+                        inputLine.classList.add('hidden-view');
+                    } else {
+                        inputLine.innerText = `내 입력: ${userReading || "미입력"} / ${userMeaning || "미입력"}`;
+                        inputLine.classList.remove('hidden-view');
+                    }
+                    fb.classList.remove('hidden-view');
+
+                    readingInput.disabled = true;
+                    meaningInput.disabled = true;
+                    setSubmitButtonNextMode(true);
+                    return;
+                }
             }
 
             currentQuestionIdx++;
